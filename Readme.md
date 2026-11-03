@@ -2,9 +2,9 @@
 
 [![Stack](https://img.shields.io/badge/Stack-React%2019%20%7C%20Express%205%20%7C%20Tailwind%20v4-blue.svg)](#technology-stack)
 [![Database](https://img.shields.io/badge/Database-Neon%20PostgreSQL-00E599.svg)](#database-design--schema)
-[![AI](https://img.shields.io/badge/AI-Google%20Gemini%202.5-4285F4.svg)](#10-ai-listing-generator)
-[![Payments](https://img.shields.io/badge/Payments-Stripe-635BFF.svg)](#9-stripe-checkout--webhook-fulfillment)
-[![Storage](https://img.shields.io/badge/Storage-S3--Compatible%20Object%20Storage-FF9900.svg)](#5-cloud-object-storage)
+[![AI](https://img.shields.io/badge/AI-Google%20Gemini%202.5-4285F4.svg)](#2-ai-powered-intelligence-google-gemini)
+[![Payments](https://img.shields.io/badge/Payments-Stripe-635BFF.svg)](#4-checkout-payments--digital-fulfillment)
+[![Storage](https://img.shields.io/badge/Storage-S3--Compatible%20Object%20Storage-FF9900.svg)](#4-checkout-payments--digital-fulfillment)
 
 A production-grade, full-stack digital product marketplace engineered for independent digital creators and buyers. Independent creators can publish UI kits, templates, fonts, icon sets, audio assets, and presets. The platform features real-time seller analytics, Stripe-powered payments, secure cryptographic download delivery, and integrated Google Gemini generative AI for automated listing synthesis and grounded catalog shopping recommendations.
 
@@ -13,7 +13,7 @@ A production-grade, full-stack digital product marketplace engineered for indepe
 ## Table of Contents
 
 - [Architectural Overview](#architectural-overview)
-- [Core Functionalities Implemented](#core-functionalities-implemented)
+- [Key Features & Functional Capabilities](#key-features--functional-capabilities)
 - [Technology Stack](#technology-stack)
 - [Database Design & Schema](#database-design--schema)
 - [Repository Structure](#repository-structure)
@@ -75,77 +75,129 @@ flowchart TD
 
 ---
 
-## Core Functionalities Implemented
+## Key Features & Functional Capabilities
 
-### 1. Authentication & Identity Management
-- Fully managed user sign-up, sign-in, and session management powered by **Neon Auth** (Managed Better Auth).
-- Frontend integration via `@neondatabase/auth` and `BetterAuthReactAdapter`.
-- Secure backend token validation utilizing `jose` and JSON Web Key Sets (JWKS) to cryptographically verify RS256 Bearer tokens on protected endpoints.
-- Seamless demo persona switching for rapid role-based testing (buyer vs. store owner).
+Facet is built as a complete, modern digital marketplace designed to empower independent creators to monetize their work while providing buyers with a smooth, reliable shopping and discovery experience. Below is a detailed functional breakdown of everything the platform offers:
 
-### 2. Product Catalog & Exploration
-- Structured product categorization (UI Kits, Code Templates, Icons, Fonts, E-Books, Notion Templates, Presets, and Audio).
-- Rich product detail views including interactive screenshot galleries, file specification metadata, author profiles, and customer reviews.
-- Server-side sorting (`newest`, `price-asc`, `price-desc`, `rating`, `popular`), category filtering, and paginated browsing.
+### 1. 🛍️ Buyer Experience & Discovery
 
-### 3. Weighted Full-Text Search & Multi-Faceted Filtering
-- Native PostgreSQL full-text search engine utilizing an auto-generated `tsvector` column with prioritized weighting:
-  - **Weight A**: Product Title
-  - **Weight B**: Tagline and Keywords/Tags
-  - **Weight C**: Long-form Description
-- High-efficiency GIN indexing (`products_search_idx` and `products_tags_idx`).
-- Real-time faceted filters: price ranges, minimum star ratings, categories, and active discount sales.
+* **Diverse Digital Asset Catalog**:
+  * **8 Specialized Categories**: Browse and discover digital products organized across UI Kits, Code Templates, Icon Sets, Fonts, E-Books & Guides, Notion Templates, Audio Assets, and Design/Photography Presets.
+  * **Curated Showcases**: The home page features handpicked sections including trending assets, recent community releases, best-value deals, and featured creator spotlights.
+  * **Category Counters & Tags**: Visual category pills with live product counts let users quickly gauge catalog depth.
 
-### 4. Wishlists & Saved Products
-- Persistent relational wishlist architecture (`wishlist_items` joining profiles and products).
-- Optimistic UI updates with instant toggle responses.
-- Foreign-key cascade rules to prevent dangling references on product deletion.
+* **Smart Search & Granular Filtering**:
+  * **Instant Keyword Search**: Search across product titles, taglines, long-form descriptions, and creator tags simultaneously.
+  * **Budget & Price Brackets**: Quickly isolate products with one-click budget filters (Under $20, $20–$50, $50–$100, $100+), as well as a dedicated filter to find 100% free community resources.
+  * **Quality Thresholds**: Filter by verified customer ratings (e.g., 3.0+, 4.0+, or 4.5+ stars) to find top-tier assets.
+  * **Promotional Deals Filter**: One-click toggle to highlight products with active time-limited sales and discounts.
+  * **Multi-Criteria Sorting**: Sort catalog results on the fly by *Most Popular*, *Highest Rated*, *Newest Arrivals*, *Price: Low to High*, or *Price: High to Low*.
 
-### 5. Cloud Object Storage
-- Integrated with private, S3-compatible cloud storage (Neon Object Storage / AWS S3) via `@aws-sdk/client-s3`.
-- Strict isolation of public assets (preview covers and avatars) from restricted digital deliverables (source ZIP packages).
-- Automated storage initialization and bucket availability validation on server boot (`ensureBucket`).
+* **Rich Product Detail Pages**:
+  * **Interactive Media Gallery**: High-resolution cover images and an interactive multi-screenshot gallery allowing buyers to inspect assets and previews up close before making a purchase.
+  * **Comprehensive Technical Specs**: Clear details on file types included, download file sizes, supported software (Figma, React, Tailwind, etc.), version numbers, and included deliverables.
+  * **Creator Profile Cards**: Display the creator's store name, avatar, bio, and total products, making it easy to discover more work from favorite creators.
+  * **Transparent Pricing & Sale Countdown**: Clear visibility into regular prices, active discount percentages, and automated countdown indicators for limited-time promotions.
 
-### 6. Signed Cryptographic Download Links
-- 5-minute short-lived presigned URLs generated on demand using `@aws-sdk/s3-request-presigner`.
-- Download links are restricted strictly to authenticated customers with verified, paid order records.
-- Comprehensive telemetry tracking via `download_events` capturing buyer ID, product ID, and timestamps for audit and anti-abuse monitoring.
+* **Social Proof & Verified Customer Reviews**:
+  * **Transparent 5-Star Ratings**: View the cumulative rating average and total review count for every product.
+  * **Verified Purchase Feedback**: Detailed written customer reviews sharing hands-on impressions and asset quality.
+  * **Easy Review Submission**: Buyers can easily rate (1 to 5 stars), title, and submit detailed feedback for products they've purchased directly from their library or product pages.
 
-### 7. Seller Studio & Product Lifecycle Management
-- Self-service seller onboarding allowing any user to register a store name, handle, and creator bio.
-- Full product lifecycle management: draft, published, and archived states.
-- Support for dual-pricing mechanics: base price in cents plus time-limited promotional discount percentages with automatic expiration timestamps (`discount_ends_at`).
-- Multipart file upload pipeline for direct asset staging (thumbnails, screenshots, and source archives).
+* **Personal Wishlists**:
+  * **One-Click Save**: Heart any product across catalog cards or product pages to save it to a personal collection.
+  * **Wishlist Management**: A dedicated Wishlist view lets shoppers keep track of products they intend to purchase later or move them straight to the shopping cart with a single click.
 
-### 8. Real-Time Seller Analytics
-- Automated performance computation calculating:
-  - Aggregate net revenue and units sold.
-  - Period-over-period percentage growth (current vs. previous 30-day window).
-  - Time-series daily revenue data formatted for interactive charting (`RevenueChart`).
-  - Best-selling product breakdowns, incoming customer orders, and customer sentiment review feeds.
+* **Frictionless Shopping Cart**:
+  * **Multi-Item Cart**: Add products from multiple creators into a single unified cart and checkout in one seamless transaction.
+  * **Automatic Discount Application**: Real-time calculations display original retail prices, applied promotional discounts, and exact total savings.
 
-### 9. Stripe Checkout & Webhook Fulfillment
-- Server-authoritative checkout pipeline eliminating client-side price tampering.
-- Integration with the Stripe API for hosted Checkout Sessions with automatic currency normalization (`usd`, cents).
-- Fallback demo checkout engine enabling offline testing and instant verification without active merchant credentials.
-- Cryptographically verified Stripe webhook handler (`stripe.webhooks.constructEvent`) processing `checkout.session.completed` events to atomically transition orders to `paid`, increment seller metrics, and grant digital fulfillment rights.
+---
 
-### 10. AI Listing Generator
-- Integrated with **Google Gemini** (`@google/genai`) using structured JSON schema output enforcement via **Zod**.
-- Automated archive parsing: reads and inspects the internal file structure of uploaded `.zip` archives (using `adm-zip`) to deduce asset contents.
-- Automatically generates:
-  - High-converting titles and concise taglines.
-  - Comprehensive markdown descriptions.
-  - Key bulleted feature highlights and searchable tag taxonomy.
-  - Target audience classification.
-  - SEO-optimized title tags and meta descriptions.
-  - Data-informed suggested market price based on asset complexity.
-- Built-in retry handling and model fallback logic (`gemini-2.5-flash` with graceful degradation to `gemini-2.0-flash`).
+### 2. 🤖 AI-Powered Intelligence (Google Gemini)
 
-### 11. AI Shopping Assistant
-- Context-aware shopping copilot grounded entirely in actual marketplace inventory.
-- Real-time catalog search synthesis: translates conversational user requirements (e.g., *"I'm building a fintech dashboard and need icons and a mobile UI kit"*) into precise catalog queries.
-- Guarantees zero hallucinations: returns only verified product IDs present in PostgreSQL with tailored justifications for each recommendation.
+* **Conversational AI Shopping Assistant (In-Store Concierge)**:
+  * **Natural Language Needs Analysis**: Shoppers can converse naturally about what they are building or seeking in plain English (e.g., *"I'm designing a health and fitness mobile app in dark mode and need a clean UI kit and minimalist icons under $35"*).
+  * **Grounded Catalog Recommendations**: Unlike generic AI chatbots, the assistant queries the live marketplace database in real time. It recommends only genuine, in-stock products with active prices, ratings, and a tailored explanation of why each item fits the buyer's exact project.
+  * **Interactive Product Cards**: Suggested products appear directly in the conversation with thumbnail previews, prices, star ratings, and direct links to view or buy.
+  * **Intelligent Follow-Up Prompts**: Generates contextual follow-up chips that buyers can click to refine results (e.g., *"Show me cheaper alternatives"* or *"Do you have anything compatible with Figma?"*).
+  * **Homepage Deep-Linking**: Search directly from the main hero search bar to launch into a personalized AI shopping consultation instantly.
+
+* **Automated AI Listing Generator for Creators**:
+  * **Zero-Effort Listing Creation**: Eliminates writer's block and repetitive manual data entry when publishing new products.
+  * **Intelligent File & Archive Inspection**: Creators simply drop their packaged digital deliverable (.zip archive) and optional working notes or title. The AI inspects the internal files, folder structures, and bundled documentation to deduce the asset's true contents.
+  * **Complete End-to-End Listing Generation**: Automatically drafts all essential listing components in seconds:
+    * **Catchy Product Title**: Market-ready, professional naming.
+    * **Engaging Tagline**: Concise one-sentence summary highlighting the core value proposition.
+    * **Comprehensive Description**: Formatted Markdown copy covering features, included files, and use cases.
+    * **Key Feature Highlights**: Bulleted list of the top benefits and specifications.
+    * **Searchable Tags**: Relevant category tags and discovery keywords.
+    * **Target Audience Definition**: Clear classification of who benefits most from the asset (e.g., UI/UX Designers, SaaS Founders, Mobile Developers).
+    * **Suggested Market Price**: Data-informed pricing suggestion calibrated to asset complexity and market standards.
+  * **Full Creative Control**: All generated fields populate directly into the editable listing form, giving the seller complete freedom to adjust, refine, or regenerate before saving.
+
+---
+
+### 3. 🎨 Creator Studio & Storefront Management
+
+* **Frictionless Seller Onboarding**:
+  * **Instant Storefront Setup**: Any registered user can become a seller in seconds without complicated approval delays.
+  * **Custom Store Identity**: Creators configure their public store name, custom storefront handle, and biography to establish their brand identity on the marketplace.
+
+* **End-to-End Product Lifecycle Management**:
+  * **Draft & Publish Workflow**: Work privately on listings in draft mode and publish them live to the marketplace only when ready.
+  * **Asset & Cover Uploader**: Drag-and-drop file uploaders for primary cover images, multi-screenshot galleries, and downloadable digital deliverable packages (.zip).
+  * **Catalog Control**: Easily update prices, edit descriptions, upload new file versions, or archive/delete listings at any time.
+
+* **Promotional Pricing & Flash Sales**:
+  * **Custom Discount Percentages**: Set promotional sale discounts (e.g., 20% off) to run promotions or reward early adopters.
+  * **Automated Expiration Timers**: Set a specific end date for promotions (`discount_ends_at`). The platform automatically displays promotional countdown badges to buyers and restores regular list pricing when the sale expires.
+
+* **Comprehensive Financial Analytics & Insights**:
+  * **Executive Performance Metrics**: Instant overview of Total Net Revenue, Total Units Sold, and 30-day percentage growth comparisons.
+  * **Interactive Revenue Timeline**: Visual daily earnings chart showing historical sales trends and revenue momentum over time.
+  * **Top Sellers Breakdown**: Ranked visibility into which products generate the highest sales volume and earnings.
+  * **Live Customer Order Stream**: Real-time list of all incoming customer purchases, including order dates, transaction totals, and buyer details.
+  * **Store Reviews Manager**: Centralized feed of customer reviews and ratings left across all the creator's products to monitor buyer satisfaction.
+
+---
+
+### 4. 💳 Checkout, Payments & Digital Fulfillment
+
+* **Stripe-Powered Global Payments**:
+  * **Trusted & Secure Checkout**: Seamless card payments powered by Stripe, accepting major international credit and debit cards.
+  * **Tamper-Proof Pricing**: Server-verified order processing ensures that list prices and active discounts cannot be manipulated on the client side.
+  * **Instant Receipts**: Formal digital order receipts generated immediately upon completed payment.
+
+* **Buyer Digital Library ("My Library")**:
+  * **Permanent Digital Vault**: Centralized account dashboard displaying all digital products the customer has ever purchased or claimed.
+  * **Product Details at a Glance**: Quick access to file names, download sizes, version numbers, seller names, and purchase dates.
+  * **One-Click Re-Downloads**: Re-download purchased digital deliverables at any time in the future without additional charges.
+
+* **Secure, Anti-Piracy File Delivery**:
+  * **Private Cloud Storage**: Product deliverable archives (.zip) are securely stored in private cloud object storage and are never exposed via public URLs.
+  * **Expiring Download Links**: When an authorized buyer clicks "Download", the system generates a secure, cryptographically signed download link that expires after 5 minutes.
+  * **Anti-Leeching Protection**: Download links cannot be shared publicly, scraped, or accessed by unauthorized users, protecting creator assets from piracy.
+
+* **Order History & Receipts**:
+  * Dedicated transaction history with unique receipt numbers, date stamps, payment status, and itemized purchase summaries.
+
+---
+
+### 5. 👤 Accounts, Personas & Developer Experience
+
+* **User Accounts & Profile Management**:
+  * Fast sign-up, sign-in, and persistent session management.
+  * Customizable user profile avatars, names, and creator bios.
+  * Unified buyer/seller account model: a single account can purchase assets, build a personal library, and run a digital storefront without separate logins.
+
+* **One-Click Persona Switcher (Demo / Testing)**:
+  * Built-in demo switcher allowing developers, reviewers, and evaluators to instantly swap between different personas (e.g., Casual Buyer vs. Store Owner) with a single click.
+  * Facilitates instant role testing without repeatedly logging out and re-authenticating.
+
+* **Full Offline / Mock Engine**:
+  * Self-contained in-browser mock mode equipped with pre-seeded products, reviews, and creator data.
+  * Enables complete functional exploration—from catalog search and cart checkout to seller studio analytics and listing drafting—entirely offline without connecting to external cloud services or payment gateways.
 
 ---
 
