@@ -1,0 +1,37 @@
+import { spawn } from "node:child_process";
+import { testDatabase } from "./test-database.mjs";
+const run = (args, options = {}) =>
+  new Promise((done, reject) => {
+    const child = spawn(process.execPath, args, {
+      stdio: "inherit",
+      ...options,
+    });
+    child.once("error", reject);
+    child.once("exit", (code) => done(code ?? 1));
+  });
+if (
+  (await run([
+    "node_modules/typescript/bin/tsc",
+    "-p",
+    "backend/tsconfig.test.json",
+    "--outDir",
+    "backend/dist-test",
+  ])) !== 0
+)
+  throw new Error("Test harness compilation failed.");
+const database = await testDatabase();
+try {
+  process.exitCode = await run(
+    [
+      "../node_modules/@playwright/test/cli.js",
+      "test",
+      ...process.argv.slice(2),
+    ],
+    {
+      cwd: new URL("../frontend/", import.meta.url),
+      env: { ...process.env, TEST_DATABASE_URL: database.url },
+    },
+  );
+} finally {
+  await database.stop();
+}

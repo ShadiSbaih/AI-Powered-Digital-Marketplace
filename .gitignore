@@ -10,6 +10,10 @@ node_modules/
 
 # Production builds & artifacts
 dist/
+dist-test/
+coverage/
+test-results/
+playwright-report/
 dist-ssr/
 build/
 *.local
