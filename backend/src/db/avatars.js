@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { putObject } from '../services/storage.js';
 import { mediaUrl } from '../services/serialize.js';
 
-const AVATARS_DIR = new URL('./avatars/', import.meta.url);
+const AVATARS_DIR = new URL('../../../frontend/public/mock/avatars/', import.meta.url);
 const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const REUSE = {

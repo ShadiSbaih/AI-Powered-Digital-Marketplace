@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { deleteObjects, keys, putObject } from '../services/storage.js';
 
-const COVERS_DIR = new URL('./covers/', import.meta.url);
+const COVERS_DIR = new URL('../../../frontend/public/mock/covers/', import.meta.url);
 
 export async function uploadCovers(db) {
   const files = (await readdir(COVERS_DIR)).filter((f) => f.endsWith('.webp'));

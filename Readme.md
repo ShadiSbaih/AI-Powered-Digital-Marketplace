@@ -358,8 +358,8 @@ erDiagram
 │       │   └── ai.js               # Gemini assistant & listing generator routes
 │       └── services/
 │           ├── ai.js               # Google Gemini integration & Zod schemas
-│           ├── fullfillment.js     # Post-purchase order completion
-│           ├── payments.js         # Checkout session coordinator
+│           ├── fulfillment.js      # Post-purchase order completion
+│           ├── payments.js         # Demo card processor (no-Stripe mode)
 │           ├── pricing.js          # Server-authoritative price & discount calculations
 │           ├── serialize.js        # DTO formatters and sanitizers
 │           ├── storage.js          # S3 client and 5-minute presigned URL generator
@@ -487,6 +487,12 @@ cd backend
 npm run db:migrate
 ```
 *This establishes all relational tables, extensions (`pgcrypto`), full-text search vectors, and GIN indexes.*
+
+Optionally load the demo catalog (categories, five demo studios, 23 products with covers, and reviews):
+
+```bash
+npm run db:seed
+```
 
 ### Step 3: Launch the Services
 
