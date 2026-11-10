@@ -1,4 +1,5 @@
 import {
+  Check,
   Entity,
   Column,
   PrimaryColumn,
@@ -54,6 +55,11 @@ export class Category {
 @Index(["seller_id"])
 @Index(["category_id"])
 @Index(["status"])
+// Full-text and tag indexes are installed by `installSearchSupport` because they use expressions.
+@Index("products_search_idx", { synchronize: false })
+@Index("products_tags_idx", { synchronize: false })
+@Check("products_price_cents_check", "price_cents >= 0")
+@Check("products_discount_percent_check", "discount_percent BETWEEN 0 AND 90")
 @Entity("products")
 export class Product {
   @PrimaryGeneratedColumn("uuid")
@@ -216,6 +222,7 @@ export class OrderItem {
 
 @Index(["product_id"])
 @Index(["product_id", "user_id"], { unique: true })
+@Check("reviews_rating_check", "rating BETWEEN 1 AND 5")
 @Entity("reviews")
 export class Review {
   @PrimaryGeneratedColumn("uuid")

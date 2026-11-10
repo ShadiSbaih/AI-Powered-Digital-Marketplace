@@ -32,23 +32,22 @@ export function Logo({ className = "", light = false }) {
     <Link
       to="/"
       className={cx("flex items-center gap-2.5", className)}
-      aria-label="Facet home"
+      aria-label="Pollen home"
     >
       <span
         className="grid size-9 place-items-center rounded-xl"
         style={{ background: "var(--gradient-brand)" }}
       >
-        <svg viewBox="0 0 32 32" className="size-5" aria-hidden>
-          <path
-            d="M16 3 28 11.5 23.5 28h-15L4 11.5Z"
-            fill="#fff"
-            fillOpacity=".95"
-          />
-          <path
-            d="M16 3 12 12.5h8Zm-4 9.5L16 28l4-15.5Z"
-            fill="#6a4cff"
-            fillOpacity=".35"
-          />
+        <svg viewBox="0 0 32 32" className="size-6" aria-hidden>
+          <circle cx="16" cy="16" r="4.5" fill="#f5b544" />
+          <g fill="#fff">
+            <circle cx="16" cy="6.5" r="3.5" />
+            <circle cx="24.2" cy="11.2" r="3.5" fillOpacity=".8" />
+            <circle cx="24.2" cy="20.8" r="3.5" fillOpacity=".8" />
+            <circle cx="16" cy="25.5" r="3.5" />
+            <circle cx="7.8" cy="20.8" r="3.5" fillOpacity=".8" />
+            <circle cx="7.8" cy="11.2" r="3.5" fillOpacity=".8" />
+          </g>
         </svg>
       </span>
       <span
@@ -57,7 +56,7 @@ export function Logo({ className = "", light = false }) {
           light && "text-white",
         )}
       >
-        facet
+        pollen
       </span>
     </Link>
   );

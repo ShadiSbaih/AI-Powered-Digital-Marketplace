@@ -7,7 +7,7 @@ import { useCart } from "../lib/cart.js";
 import { useRequireAuth } from "../lib/session.js";
 import { useToast } from "../lib/toast.js";
 import { money } from "../lib/format.js";
-import { ProductImage } from "../components/FacetCover.js";
+import { ProductImage } from "../components/PollenCover.js";
 import { EmptyState, PriceTag, Spinner } from "../components/ui.js";
 
 export default function Cart() {

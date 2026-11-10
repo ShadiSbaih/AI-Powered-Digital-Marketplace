@@ -29,7 +29,7 @@ import {
   moneyShort,
   timeAgo,
 } from "../../lib/format.js";
-import { ProductImage } from "../../components/FacetCover.js";
+import { ProductImage } from "../../components/PollenCover.js";
 import { RevenueChart } from "../../components/RevenueChart.js";
 import {
   Avatar,

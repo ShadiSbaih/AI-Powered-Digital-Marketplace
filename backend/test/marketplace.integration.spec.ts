@@ -22,7 +22,7 @@ import {
 import { resetDatabase } from "./fixtures.js";
 const FREE_PRODUCT = "00000000-0000-4000-8000-000000000001";
 const PAID_PRODUCT = "00000000-0000-4000-8000-000000000002";
-const TEST_SECRET = "whsec_facet_test";
+const TEST_SECRET = "whsec_pollen_test";
 describe("marketplace HTTP and PostgreSQL", () => {
   const harness = { source: createDataSource(process.env.TEST_DATABASE_URL) };
   let child: ChildProcess;
@@ -132,6 +132,12 @@ describe("marketplace HTTP and PostgreSQL", () => {
   });
   it("preserves entity data on synchronization and enforces relationships", async () => {
     await harness.source.synchronize();
+    const kept = await harness.source.query(
+      "SELECT indexname FROM pg_indexes WHERE tablename = 'products'",
+    );
+    expect(kept.map((row: { indexname: string }) => row.indexname)).toEqual(
+      expect.arrayContaining(["products_search_idx", "products_tags_idx"]),
+    );
     const categories = harness.source.getRepository(Category);
     const products = harness.source.getRepository(Product);
     const category = await categories.findOneByOrFail({
@@ -428,6 +434,234 @@ describe("marketplace HTTP and PostgreSQL", () => {
     expect(count).toBeGreaterThan(2);
     await seed(2);
     expect(await harness.source.getRepository(Product).count()).toBe(count);
+  });
+  it("searches with word forms, phrases, OR groups, exclusions and title substrings", async () => {
+    const rows: [string, string, string, string, string[]][] = [
+      [
+        "srch-1",
+        "React Dashboard",
+        "Powerful workspace",
+        "Build useful templates",
+        ["typescript"],
+      ],
+      [
+        "srch-2",
+        "Vue Starter",
+        "React components",
+        "Dashboard builders",
+        ["interface"],
+      ],
+      [
+        "srch-3",
+        "Motion Kit",
+        "Creative assets",
+        "React design dashboard dashboard",
+        ["motion"],
+      ],
+      ["srch-4", "Icon Pack", "Scalable icons", "Vector icons", ["icons"]],
+    ];
+    for (const [slug, title, tagline, description, tags] of rows)
+      await harness.source.getRepository(Product).insert({
+        seller_id: "seller",
+        slug,
+        title,
+        tagline,
+        description,
+        tags,
+        status: "published",
+        price_cents: 500,
+      });
+    const find = async (q: string) =>
+      (
+        (
+          await request(server())
+            .get("/api/products")
+            .query({ q, sort: "relevance", limit: 48 })
+            .expect(200)
+        ).body.items as { slug: string }[]
+      )
+        .map((item) => item.slug)
+        .filter((slug) => slug.startsWith("srch-"));
+    expect(await find("building")).toContain("srch-1");
+    expect(new Set(await find("react dashboard"))).toEqual(
+      new Set(["srch-1", "srch-2", "srch-3"]),
+    );
+    expect((await find("react"))[0]).toBe("srch-1");
+    expect(await find('"react dashboard"')).toEqual(["srch-1"]);
+    expect(await find('"dashboard dashboard"')).toEqual(["srch-3"]);
+    expect(await find('"dashboard react"')).toEqual([]);
+    expect(new Set(await find("react -vue OR icons"))).toEqual(
+      new Set(["srch-1", "srch-3", "srch-4"]),
+    );
+    expect(await find("-react")).toEqual(["srch-4"]);
+    expect(await find('"react dashboard')).toEqual(["srch-1"]);
+    expect(await find("OR icons OR")).toEqual(["srch-4"]);
+    expect(await find("dash")).toEqual(["srch-1"]);
+    expect(await find("100%")).toEqual([]);
+  });
+  it("filters, sorts and pages in the database", async () => {
+    const products = harness.source.getRepository(Product);
+    await products.insert([
+      {
+        seller_id: "seller",
+        slug: "sale-item",
+        title: "Sale item",
+        status: "published",
+        price_cents: 1000,
+        discount_percent: 50,
+      },
+      {
+        seller_id: "seller",
+        slug: "expired-sale",
+        title: "Expired sale",
+        status: "published",
+        price_cents: 800,
+        discount_percent: 50,
+        discount_ends_at: new Date(Date.now() - 60_000),
+      },
+      {
+        seller_id: "seller",
+        slug: "draft-item",
+        title: "Draft item",
+        status: "draft",
+        price_cents: 1,
+      },
+    ]);
+    const get = async (query: Record<string, string | number>) =>
+      (await request(server()).get("/api/products").query(query).expect(200))
+        .body;
+    const ascending = await get({ sort: "price_asc", limit: 48 });
+    const prices = ascending.items.map(
+      (item: { price: { finalCents: number } }) => item.price.finalCents,
+    );
+    expect(prices).toEqual([...prices].sort((a: number, b: number) => a - b));
+    expect(
+      ascending.items.map((item: { slug: string }) => item.slug),
+    ).not.toContain("draft-item");
+    expect(ascending.total).toBe(ascending.items.length);
+    expect(prices).toContain(500);
+    expect(prices).toContain(800);
+    const sale = await get({ onSale: "true" });
+    expect(sale.items.map((item: { slug: string }) => item.slug)).toEqual([
+      "sale-item",
+    ]);
+    const cheap = await get({ minPrice: 4, maxPrice: 5 });
+    expect(cheap.items.map((item: { slug: string }) => item.slug)).toEqual([
+      "sale-item",
+    ]);
+    const paged = await get({ sort: "price_desc", limit: 2, page: 2 });
+    expect(paged.limit).toBe(2);
+    expect(paged.pages).toBe(Math.ceil(paged.total / 2));
+    expect(paged.items).toHaveLength(Math.min(2, paged.total - 2));
+  });
+  it("reports categories, marketplace stats, related products and seller dashboards from SQL", async () => {
+    const categories = (
+      await request(server()).get("/api/categories").expect(200)
+    ).body;
+    expect(categories).toEqual([
+      expect.objectContaining({ slug: "code-templates", productCount: 2 }),
+    ]);
+    expect(
+      (await request(server()).get("/api/stats").expect(200)).body,
+    ).toEqual(expect.objectContaining({ products: 2, sellers: 1, free: 1 }));
+    const detail = (
+      await request(server()).get("/api/products/free-starter").expect(200)
+    ).body;
+    expect(detail.related.map((item: { id: string }) => item.id)).toEqual([
+      PAID_PRODUCT,
+    ]);
+    expect(detail.ratingBreakdown).toEqual({
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+    });
+    await request(server())
+      .post(`/api/products/${FREE_PRODUCT}/claim`)
+      .set(buyer)
+      .expect(201);
+    await request(server())
+      .post(`/api/products/${FREE_PRODUCT}/reviews`)
+      .set(buyer)
+      .send({ rating: 4 })
+      .expect(201);
+    const after = (
+      await request(server()).get("/api/products/free-starter").expect(200)
+    ).body;
+    expect(after.ratingBreakdown["4"]).toBe(1);
+    const stats = (
+      await request(server())
+        .get("/api/seller/stats?days=7")
+        .set(seller)
+        .expect(200)
+    ).body;
+    expect(stats).toEqual(
+      expect.objectContaining({
+        sales: 1,
+        customers: 1,
+        published: 2,
+        revenueCents: 0,
+      }),
+    );
+    expect(stats.series).toHaveLength(7);
+    expect(stats.series.at(-1)).toEqual(expect.objectContaining({ sales: 1 }));
+    expect(stats.topProducts[0]).toEqual(
+      expect.objectContaining({ id: FREE_PRODUCT, sales: 1 }),
+    );
+    const orders = (
+      await request(server())
+        .get("/api/seller/orders?limit=5")
+        .set(seller)
+        .expect(200)
+    ).body;
+    expect(orders).toHaveLength(1);
+    expect(orders[0].buyer.email).toBe("buyer@example.test");
+    const list = (
+      await request(server())
+        .get("/api/seller/products")
+        .set(seller)
+        .expect(200)
+    ).body;
+    expect(list).toHaveLength(2);
+  });
+  it("builds the same schema from migrations as from the entities", async () => {
+    const name = "pollen_migration_check";
+    const url = new URL(process.env.TEST_DATABASE_URL!);
+    url.pathname = `/${name}`;
+    await harness.source.query(`DROP DATABASE IF EXISTS ${name}`);
+    await harness.source.query(`CREATE DATABASE ${name}`);
+    const migrated = createDataSource(url.toString(), false);
+    try {
+      await migrated.initialize();
+      const applied = await migrated.runMigrations({ transaction: "all" });
+      expect(applied.map((migration) => migration.name)).toEqual([
+        "InitialSchema1762000000000",
+      ]);
+      const drift = await migrated.driver.createSchemaBuilder().log();
+      expect(drift.upQueries.map((query) => query.query)).toEqual([]);
+      const indexes = await migrated.query(
+        "SELECT indexname FROM pg_indexes WHERE tablename = 'products'",
+      );
+      expect(
+        indexes.map((row: { indexname: string }) => row.indexname),
+      ).toEqual(
+        expect.arrayContaining(["products_search_idx", "products_tags_idx"]),
+      );
+      await expect(
+        migrated.query(
+          "INSERT INTO profiles (id) VALUES ('p'); INSERT INTO products (seller_id, slug, title, price_cents) VALUES ('p', 'x', 'x', -1)",
+        ),
+      ).rejects.toThrow();
+      await migrated.undoLastMigration({ transaction: "all" });
+      const left = await migrated.query(
+        "SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public' AND table_name <> 'migrations'",
+      );
+      expect(left[0].n).toBe(0);
+    } finally {
+      if (migrated.isInitialized) await migrated.destroy();
+      await harness.source.query(`DROP DATABASE IF EXISTS ${name}`);
+    }
   });
   it("resets the marketplace schema without touching managed identity data", async () => {
     const managedIdentity = new EntitySchema({

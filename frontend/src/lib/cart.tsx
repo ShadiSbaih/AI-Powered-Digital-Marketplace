@@ -60,7 +60,7 @@ export function isCartItem(value: unknown): value is CartItem {
     typeof value.seller.name === "string"
   );
 }
-const STORAGE_KEY = "facet.cart.v1";
+const STORAGE_KEY = "pollen.cart.v1";
 
 export function loadCart(): CartItem[] {
   try {

@@ -24,8 +24,8 @@ function hash(str: string) {
 }
 
 /** Generated placeholder cover: soft colour blobs behind a frosted icon tile. */
-export function FacetCover({
-  seed = "facet",
+export function PollenCover({
+  seed = "pollen",
   category,
   title,
   className = "",
@@ -118,7 +118,7 @@ export function ProductImage({
     );
   }
   return (
-    <FacetCover
+    <PollenCover
       seed={product.id ?? product.slug}
       category={product.category?.slug}
       className={className}

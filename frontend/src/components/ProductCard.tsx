@@ -1,7 +1,7 @@
 import type { Product } from "../lib/types";
 import { Link } from "react-router";
 import { Heart } from "lucide-react";
-import { ProductImage } from "./FacetCover.js";
+import { ProductImage } from "./PollenCover.js";
 import { DiscountBadge, PriceTag, RatingChip } from "./ui.js";
 import { useRequireAuth, useWishlistToggle } from "../lib/session.js";
 import { useToast } from "../lib/toast.js";

@@ -21,7 +21,7 @@ import {
 import { compact } from "../lib/format.js";
 import { CategoryIcon } from "../components/CategoryIcon.js";
 import { ProductGrid } from "../components/ProductCard.js";
-import { ProductImage } from "../components/FacetCover.js";
+import { ProductImage } from "../components/PollenCover.js";
 import { PriceTag, SectionHeader, SkeletonCard } from "../components/ui.js";
 
 const EXAMPLES = [

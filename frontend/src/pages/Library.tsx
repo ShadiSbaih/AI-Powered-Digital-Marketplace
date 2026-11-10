@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useDownload } from "../lib/downloads.js";
 import { date, fileSize } from "../lib/format.js";
-import { ProductImage } from "../components/FacetCover.js";
+import { ProductImage } from "../components/PollenCover.js";
 import { ProductGrid } from "../components/ProductCard.js";
 import {
   EmptyState,

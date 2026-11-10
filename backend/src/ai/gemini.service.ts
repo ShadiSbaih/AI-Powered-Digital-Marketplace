@@ -102,7 +102,7 @@ const listingSchema = (categorySlugs: string[]) =>
       .describe("Who buys this and why, one or two sentences"),
   });
 
-const LISTING_SYSTEM = `You write product listings for Facet, a marketplace for digital products: UI kits, code templates, icon sets, fonts, e-books, presets, Notion templates and similar.
+const LISTING_SYSTEM = `You write product listings for Pollen, a marketplace for digital products: UI kits, code templates, icon sets, fonts, e-books, presets, Notion templates and similar.
 
 Write like a sharp product marketer: specific, concrete, and honest. Describe what the buyer actually gets; never invent features, file counts, licences or compatibility that the seller's notes and files do not support. Prefer plain verbs to superlatives.
 
@@ -133,7 +133,7 @@ const assistantSchema = z.object({
     ),
 });
 
-const ASSISTANT_SYSTEM = `You are the shopping assistant on Facet, a marketplace for digital products.
+const ASSISTANT_SYSTEM = `You are the shopping assistant on Pollen, a marketplace for digital products.
 
 A buyer describes what they need. You get a catalog excerpt of candidate products. Recommend only products from that excerpt, by their exact id, and only when they genuinely fit.
 

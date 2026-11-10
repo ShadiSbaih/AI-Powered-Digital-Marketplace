@@ -9,29 +9,29 @@ import type { ReviewDto } from "../common/response.dto.js";
 export class SellerRepository {
   constructor(private readonly source: DataSource) {}
 
-  private paidItems(sellerId: string) {
-    return this.source.getRepository(OrderItem).find({
-      where: { seller_id: sellerId, order: { status: "paid" } },
-      relations: { order: { buyer: true }, product: true },
-    });
-  }
-
   async list(
     sellerId: string,
   ): Promise<(ProductRow & { revenue_cents: number })[]> {
-    const [products, items] = await Promise.all([
+    const [products, revenue] = await Promise.all([
       this.source.getRepository(Product).find({
         where: { seller_id: sellerId },
         relations: { seller: true, category: true },
         order: { updated_at: "DESC" },
       }),
-      this.paidItems(sellerId),
+      this.source.query(
+        `SELECT oi.product_id, SUM(oi.unit_price_cents)::int AS revenue_cents
+         FROM order_items oi JOIN orders o ON o.id = oi.order_id
+         WHERE oi.seller_id = $1 AND o.status = 'paid'
+         GROUP BY oi.product_id`,
+        [sellerId],
+      ) as Promise<{ product_id: string; revenue_cents: number }[]>,
     ]);
+    const byProduct = new Map(
+      revenue.map((row) => [row.product_id, row.revenue_cents]),
+    );
     return products.map((product) => ({
       ...productRow(product),
-      revenue_cents: items
-        .filter((item) => item.product_id === product.id)
-        .reduce((sum, item) => sum + item.unit_price_cents, 0),
+      revenue_cents: byProduct.get(product.id) ?? 0,
     }));
   }
 
@@ -73,27 +73,26 @@ export class SellerRepository {
   }
 
   async orders(sellerId: string, limit: number): Promise<SellerOrderDto[]> {
-    const items = await this.paidItems(sellerId);
-    return items
-      .sort(
-        (a, b) =>
-          (b.order.paid_at?.getTime() ?? 0) - (a.order.paid_at?.getTime() ?? 0),
-      )
-      .slice(0, limit)
-      .map((item) => ({
-        id: item.id,
-        title: item.title,
-        slug: item.product.slug,
-        priceCents: item.unit_price_cents,
-        listPriceCents: item.list_price_cents,
-        receiptNumber: item.order.receipt_number,
-        paidAt: iso(item.order.paid_at!),
-        buyer: {
-          name: item.order.buyer.name,
-          email: item.order.buyer.email,
-          avatarUrl: item.order.buyer.avatar_url,
-        },
-      }));
+    const items = await this.source.getRepository(OrderItem).find({
+      where: { seller_id: sellerId, order: { status: "paid" } },
+      relations: { order: { buyer: true }, product: true },
+      order: { order: { paid_at: "DESC" }, id: "ASC" },
+      take: limit,
+    });
+    return items.map((item) => ({
+      id: item.id,
+      title: item.title,
+      slug: item.product.slug,
+      priceCents: item.unit_price_cents,
+      listPriceCents: item.list_price_cents,
+      receiptNumber: item.order.receipt_number,
+      paidAt: iso(item.order.paid_at!),
+      buyer: {
+        name: item.order.buyer.name,
+        email: item.order.buyer.email,
+        avatarUrl: item.order.buyer.avatar_url,
+      },
+    }));
   }
 
   async reviews(sellerId: string): Promise<ReviewDto[]> {
@@ -116,82 +115,95 @@ export class SellerRepository {
   }
 
   async stats(days: number, sellerId: string): Promise<SellerStatsDto> {
-    const [items, products] = await Promise.all([
-      this.paidItems(sellerId),
-      this.source.getRepository(Product).findBy({ seller_id: sellerId }),
+    const [[totals], series, top, [catalog]] = await Promise.all([
+      this.source.query(
+        `SELECT COALESCE(SUM(oi.unit_price_cents), 0)::int AS revenue_cents,
+           COUNT(*)::int AS sales,
+           COUNT(DISTINCT o.buyer_id)::int AS customers,
+           COALESCE(SUM(oi.unit_price_cents) FILTER (WHERE o.paid_at >= now() - make_interval(days => $2::int)), 0)::int AS period_revenue_cents,
+           COUNT(*) FILTER (WHERE o.paid_at >= now() - make_interval(days => $2::int))::int AS period_sales,
+           COALESCE(SUM(oi.unit_price_cents) FILTER (WHERE o.paid_at >= now() - make_interval(days => $2::int * 2)
+                                                   AND o.paid_at < now() - make_interval(days => $2::int)), 0)::int AS previous_period_revenue_cents
+         FROM order_items oi JOIN orders o ON o.id = oi.order_id
+         WHERE oi.seller_id = $1 AND o.status = 'paid'`,
+        [sellerId, days],
+      ),
+      this.source.query(
+        `WITH today AS (SELECT (now() AT TIME ZONE 'UTC')::date AS day),
+         sold AS (
+           SELECT (o.paid_at AT TIME ZONE 'UTC')::date AS day, oi.unit_price_cents
+           FROM order_items oi JOIN orders o ON o.id = oi.order_id, today
+           WHERE oi.seller_id = $1 AND o.status = 'paid' AND (o.paid_at AT TIME ZONE 'UTC')::date >= today.day - ($2::int - 1)
+         )
+         SELECT to_char(d, 'YYYY-MM-DD') AS day,
+           COALESCE(SUM(sold.unit_price_cents), 0)::int AS revenue_cents,
+           COUNT(sold.day)::int AS sales
+         FROM today, generate_series(today.day - ($2::int - 1), today.day, interval '1 day') d
+         LEFT JOIN sold ON sold.day = d::date
+         GROUP BY d ORDER BY d`,
+        [sellerId, days],
+      ),
+      this.source.query(
+        `SELECT p.id, p.slug, p.title, p.view_count, p.rating_avg, p.rating_count,
+           COUNT(oi.id) FILTER (WHERE o.status = 'paid')::int AS sales,
+           COALESCE(SUM(oi.unit_price_cents) FILTER (WHERE o.status = 'paid'), 0)::int AS revenue_cents
+         FROM products p
+         LEFT JOIN order_items oi ON oi.product_id = p.id
+         LEFT JOIN orders o ON o.id = oi.order_id
+         WHERE p.seller_id = $1
+         GROUP BY p.id ORDER BY revenue_cents DESC, sales DESC, p.id LIMIT 6`,
+        [sellerId],
+      ),
+      this.source.query(
+        `SELECT COUNT(*) FILTER (WHERE status = 'published')::int AS published,
+           COUNT(*) FILTER (WHERE status = 'draft')::int AS drafts,
+           COALESCE(SUM(view_count), 0)::int AS views,
+           COALESCE(AVG(NULLIF(rating_avg, 0)), 0)::numeric(3,2) AS avg_rating
+         FROM products WHERE seller_id = $1`,
+        [sellerId],
+      ),
     ]);
-    const now = Date.now();
-    const dayMs = 24 * 60 * 60 * 1000;
-    const current = items.filter(
-      (item) =>
-        item.order.paid_at &&
-        item.order.paid_at.getTime() >= now - days * dayMs,
-    );
-    const previous = items.filter(
-      (item) =>
-        item.order.paid_at &&
-        item.order.paid_at.getTime() >= now - 2 * days * dayMs &&
-        item.order.paid_at.getTime() < now - days * dayMs,
-    );
-    const revenue = (rows: OrderItem[]) =>
-      rows.reduce((sum, item) => sum + item.unit_price_cents, 0);
-    const views = products.reduce(
-      (sum, product) => sum + product.view_count,
-      0,
-    );
-    const rated = products.filter((product) => Number(product.rating_avg) > 0);
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    const series = Array.from({ length: days }, (_, offset) => {
-      const day = new Date(today.getTime() - (days - 1 - offset) * dayMs)
-        .toISOString()
-        .slice(0, 10);
-      const sold = items.filter(
-        (item) => item.order.paid_at?.toISOString().slice(0, 10) === day,
-      );
-      return { day, revenueCents: revenue(sold), sales: sold.length };
-    });
-    const topProducts = products
-      .map((product) => {
-        const sold = items.filter((item) => item.product_id === product.id);
-        return {
-          id: product.id,
-          slug: product.slug,
-          title: product.title,
-          views: product.view_count,
-          rating: Number(product.rating_avg),
-          ratingCount: product.rating_count,
-          sales: sold.length,
-          revenueCents: revenue(sold),
-        };
-      })
-      .sort((a, b) => b.revenueCents - a.revenueCents || b.sales - a.sales)
-      .slice(0, 6);
     return {
       days,
-      revenueCents: revenue(items),
-      sales: items.length,
-      customers: new Set(items.map((item) => item.order.buyer_id)).size,
-      periodRevenueCents: revenue(current),
-      periodSales: current.length,
-      previousPeriodRevenueCents: revenue(previous),
-      published: products.filter((product) => product.status === "published")
-        .length,
-      drafts: products.filter((product) => product.status === "draft").length,
-      views,
-      avgRating: rated.length
-        ? Number(
-            (
-              rated.reduce(
-                (sum, product) => sum + Number(product.rating_avg),
-                0,
-              ) / rated.length
-            ).toFixed(2),
-          )
-        : 0,
-      conversionRate: views ? items.length / views : 0,
-      series,
-      topProducts,
+      revenueCents: totals.revenue_cents,
+      sales: totals.sales,
+      customers: totals.customers,
+      periodRevenueCents: totals.period_revenue_cents,
+      periodSales: totals.period_sales,
+      previousPeriodRevenueCents: totals.previous_period_revenue_cents,
+      published: catalog.published,
+      drafts: catalog.drafts,
+      views: catalog.views,
+      avgRating: Number(catalog.avg_rating),
+      conversionRate: catalog.views ? totals.sales / catalog.views : 0,
+      series: series.map(
+        (row: { day: string; revenue_cents: number; sales: number }) => ({
+          day: row.day,
+          revenueCents: row.revenue_cents,
+          sales: row.sales,
+        }),
+      ),
+      topProducts: top.map(
+        (row: {
+          id: string;
+          slug: string;
+          title: string;
+          view_count: number;
+          rating_avg: string;
+          rating_count: number;
+          sales: number;
+          revenue_cents: number;
+        }) => ({
+          id: row.id,
+          slug: row.slug,
+          title: row.title,
+          views: row.view_count,
+          rating: Number(row.rating_avg),
+          ratingCount: row.rating_count,
+          sales: row.sales,
+          revenueCents: row.revenue_cents,
+        }),
+      ),
     };
   }
 }

@@ -11,7 +11,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CircleAlert, ExternalLink, Lock, ShieldCheck } from "lucide-react";
 import { money } from "../lib/format.js";
-import { ProductImage } from "../components/FacetCover.js";
+import { ProductImage } from "../components/PollenCover.js";
 import { ErrorState, PageLoader, Spinner } from "../components/ui.js";
 
 /** Stripe Checkout: the server creates a hosted payment page for this order and we redirect to it. */
@@ -63,7 +63,7 @@ function StripePanel({
       <ul className="mt-6 grid gap-2.5 text-sm text-ink-soft sm:grid-cols-2">
         <li className="tile flex items-center gap-3 p-4">
           <Lock className="size-4 shrink-0 text-iris" /> Card details go
-          straight to Stripe — never to Facet.
+          straight to Stripe — never to Pollen.
         </li>
         <li className="tile flex items-center gap-3 p-4">
           <ShieldCheck className="size-4 shrink-0 text-iris" /> Downloads unlock

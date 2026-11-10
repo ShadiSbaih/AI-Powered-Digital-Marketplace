@@ -261,7 +261,7 @@ export default function Assistant() {
           </button>
         </form>
         <p className="mt-2 text-center text-[11px] text-muted">
-          Recommendations come only from products listed on Facet.
+          Recommendations come only from products listed on Pollen.
         </p>
       </div>
     </div>

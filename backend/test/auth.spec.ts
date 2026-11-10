@@ -9,6 +9,7 @@ describe("Neon identity boundary", () => {
   let server: Server;
   let identity: IdentityService;
   let issuer: string;
+  const requested: string[] = [];
   let pair: Awaited<ReturnType<typeof generateKeyPair>>;
   beforeAll(async () => {
     pair = await generateKeyPair("RS256");
@@ -19,7 +20,11 @@ describe("Neon identity boundary", () => {
       alg: "RS256",
     };
     server = createServer((request, response) => {
-      if (request.url !== "/.well-known/jwks.json") {
+      requested.push(request.url ?? "");
+      if (
+        request.url !== "/.well-known/jwks.json" &&
+        request.url !== "/neondb/auth/.well-known/jwks.json"
+      ) {
         response.statusCode = 404;
         response.end();
         return;
@@ -52,19 +57,29 @@ describe("Neon identity boundary", () => {
   it("accepts a signed token from the configured JWKS and issuer", async () => {
     expect((await identity.verify(await token())).sub).toBe("buyer");
   });
-  it("pins a branch-specific issuer and supports explicit issuer overrides", async () => {
+  it("reads keys beneath the Auth URL path and expects the origin as issuer", async () => {
     const branch = `${issuer}/neondb/auth`;
     const service = new IdentityService(
-      new ConfigService({ NEON_AUTH_URL: branch }),
+      new ConfigService({ NEON_AUTH_URL: `${branch}/` }),
+    );
+    expect((await service.verify(await token())).sub).toBe("buyer");
+    expect(requested).toContain("/neondb/auth/.well-known/jwks.json");
+    await expect(
+      service.verify(await token({ issuer: branch })),
+    ).rejects.toThrow("session");
+  });
+  it("supports explicit issuer and JWKS overrides", async () => {
+    const branch = `${issuer}/neondb/auth`;
+    const service = new IdentityService(
+      new ConfigService({
+        NEON_AUTH_URL: branch,
+        NEON_AUTH_ISSUER: branch,
+        NEON_AUTH_JWKS_URL: `${issuer}/.well-known/jwks.json`,
+      }),
     );
     expect((await service.verify(await token({ issuer: branch }))).sub).toBe(
       "buyer",
     );
-    await expect(service.verify(await token())).rejects.toThrow("session");
-    const legacy = new IdentityService(
-      new ConfigService({ NEON_AUTH_URL: branch, NEON_AUTH_ISSUER: issuer }),
-    );
-    expect((await legacy.verify(await token())).sub).toBe("buyer");
   });
   it("rejects expired tokens and tokens from a different issuer", async () => {
     await expect(

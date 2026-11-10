@@ -3,7 +3,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { ConfigService } from "@nestjs/config";
 import type { DataSource } from "typeorm";
-import { createDataSource } from "./data-source.js";
+import { createDataSource, syncSchema } from "./data-source.js";
 import catalog from "./fixtures/catalog.json" with { type: "json" };
 import { Category, Profile, Product } from "./entities.js";
 import { keys, StorageService } from "../storage/storage.service.js";
@@ -14,7 +14,7 @@ export async function seedCatalog(
   assets = fileURLToPath(new URL("../../../frontend/public/", import.meta.url)),
 ): Promise<void> {
   await storage.ensureBucket();
-  const archive = await readFile(`${assets}/mock/facet-demo-download.zip`);
+  const archive = await readFile(`${assets}/mock/pollen-demo-download.zip`);
   const epoch = new Date("2026-01-01T12:00:00Z");
   await source.transaction(async (manager) => {
     for (const [index, category] of catalog.categories.entries()) {
@@ -106,7 +106,11 @@ if (
   const storage = new StorageService(new ConfigService(process.env));
   try {
     await source.initialize();
-    if (process.env.NODE_ENV !== "production") await source.synchronize();
+    if (
+      process.env.DB_SYNCHRONIZE === "true" &&
+      process.env.NODE_ENV !== "production"
+    )
+      await syncSchema(source);
     await seedCatalog(source, storage);
   } finally {
     storage.onModuleDestroy();

@@ -60,10 +60,10 @@ beforeEach(() => {
 });
 describe("persisted cart recovery", () => {
   it("recovers from invalid JSON and invalid snapshots", () => {
-    localStorage.setItem("facet.cart.v1", "{broken");
+    localStorage.setItem("pollen.cart.v1", "{broken");
     expect(loadCart()).toEqual([]);
     localStorage.setItem(
-      "facet.cart.v1",
+      "pollen.cart.v1",
       JSON.stringify([
         null,
         {},
@@ -81,7 +81,7 @@ describe("persisted cart recovery", () => {
       result.current.add(product);
     });
     expect(result.current.count).toBe(1);
-    expect(JSON.parse(localStorage.getItem("facet.cart.v1")!)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem("pollen.cart.v1")!)).toHaveLength(1);
     act(() => result.current.remove(product.id));
     expect(result.current.count).toBe(0);
   });
@@ -149,7 +149,7 @@ describe("checkout", () => {
     return <div data-testid="location">{useLocation().pathname}</div>;
   }
   it("completes free checkout without opening Stripe", async () => {
-    localStorage.setItem("facet.cart.v1", JSON.stringify([product]));
+    localStorage.setItem("pollen.cart.v1", JSON.stringify([product]));
     vi.spyOn(ordersApi, "configuration").mockResolvedValue({
       provider: "unavailable",
       testMode: false,
@@ -183,7 +183,7 @@ describe("checkout", () => {
   });
   it("shows paid checkout unavailability and never displays simulated cards", async () => {
     localStorage.setItem(
-      "facet.cart.v1",
+      "pollen.cart.v1",
       JSON.stringify([
         {
           ...product,

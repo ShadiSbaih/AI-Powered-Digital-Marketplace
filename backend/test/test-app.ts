@@ -20,13 +20,13 @@ import { PaymentsService } from "../src/payments/payments.service.js";
 import type Stripe from "stripe";
 import { GeminiService } from "../src/ai/gemini.service.js";
 import { configureApp } from "../src/common/bootstrap.js";
-import { createDataSource } from "../src/database/data-source.js";
+import { createDataSource, syncSchema } from "../src/database/data-source.js";
 import { resetDatabase } from "./fixtures.js";
 import type { Request, Response } from "express";
 import { readFile } from "node:fs/promises";
 export const FREE_PRODUCT = "00000000-0000-4000-8000-000000000001";
 export const PAID_PRODUCT = "00000000-0000-4000-8000-000000000002";
-export const TEST_SECRET = "whsec_facet_test";
+export const TEST_SECRET = "whsec_pollen_test";
 export const testConfig = new ConfigService({
   NEON_AUTH_URL: "http://localhost:4000/test-auth",
   AWS_ENDPOINT_URL_S3: "http://localhost:4000/test-storage",
@@ -48,11 +48,11 @@ export async function createTestApp(
   url: string,
   browser = false,
 ): Promise<TestHarness> {
-  if (new URL(url).pathname !== "/facet_test")
-    throw new Error("Tests require a dedicated facet_test database.");
+  if (new URL(url).pathname !== "/pollen_test")
+    throw new Error("Tests require a dedicated pollen_test database.");
   const source = createDataSource(url);
   await source.initialize();
-  await source.synchronize();
+  await syncSchema(source);
   @Global()
   @Module({
     providers: [
@@ -161,7 +161,7 @@ export async function createTestApp(
           .send(
             await readFile(
               new URL(
-                "../../../frontend/public/mock/facet-demo-download.zip",
+                "../../../frontend/public/mock/pollen-demo-download.zip",
                 import.meta.url,
               ),
             ),

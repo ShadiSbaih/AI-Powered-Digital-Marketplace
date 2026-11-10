@@ -11,16 +11,16 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_USER: facet
-          POSTGRES_PASSWORD: facet
-          POSTGRES_DB: facet_test
+          POSTGRES_USER: pollen
+          POSTGRES_PASSWORD: pollen
+          POSTGRES_DB: pollen_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U facet -d facet_test"
+          --health-cmd "pg_isready -U pollen -d pollen_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      TEST_DATABASE_URL: postgresql://facet:facet@127.0.0.1:5432/facet_test
+      TEST_DATABASE_URL: postgresql://pollen:pollen@127.0.0.1:5432/pollen_test
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

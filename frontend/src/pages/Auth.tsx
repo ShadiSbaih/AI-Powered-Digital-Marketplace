@@ -145,7 +145,7 @@ export function SignIn() {
       subtitle="Sign in to download your purchases and pick up where you left off."
       footer={
         <>
-          New to Facet?{" "}
+          New to Pollen?{" "}
           <Link
             to={`/sign-up?next=${encodeURIComponent(next)}`}
             className="font-medium text-iris"
@@ -250,7 +250,7 @@ export function SignUp() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="One account to buy, download and sell on Facet."
+      subtitle="One account to buy, download and sell on Pollen."
       footer={
         <>
           Already have an account?{" "}

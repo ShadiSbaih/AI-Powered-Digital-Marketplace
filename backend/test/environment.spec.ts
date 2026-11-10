@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { validateEnvironment } from "../src/config/environment.js";
 const valid = {
-  DATABASE_URL: "postgresql://fixture:fixture@localhost/facet_test",
+  DATABASE_URL: "postgresql://fixture:fixture@localhost/pollen_test",
   NEON_AUTH_URL: "http://localhost:4100/auth",
   AWS_ENDPOINT_URL_S3: "http://localhost:4100/storage",
   AWS_ACCESS_KEY_ID: "fixture",

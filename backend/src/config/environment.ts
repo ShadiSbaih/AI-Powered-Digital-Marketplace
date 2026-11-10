@@ -1,5 +1,6 @@
 import { plainToInstance } from "class-transformer";
 import {
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -20,6 +21,8 @@ class Environment {
   @IsUrl({ require_tld: false }) AWS_ENDPOINT_URL_S3!: string;
   @IsString() @IsNotEmpty() AWS_ACCESS_KEY_ID!: string;
   @IsString() @IsNotEmpty() AWS_SECRET_ACCESS_KEY!: string;
+  @IsOptional() @IsIn(["true", "false"]) DB_SYNCHRONIZE?: string;
+  @IsOptional() @IsString() NODE_ENV?: string;
   @IsOptional() @IsString() STRIPE_SECRET_KEY?: string;
   @IsOptional() @IsString() STRIPE_WEBHOOK_SECRET?: string;
 }
@@ -42,6 +45,10 @@ export function validateEnvironment(
     )
   )
     throw new Error("DATABASE_URL must be a PostgreSQL connection URL.");
+  if (value.NODE_ENV === "production" && value.DB_SYNCHRONIZE === "true")
+    throw new Error(
+      "DB_SYNCHRONIZE=true is not allowed in production. Run `npm run db:migrate` instead.",
+    );
   if (value.STRIPE_SECRET_KEY && !value.STRIPE_WEBHOOK_SECRET)
     throw new Error(
       "STRIPE_WEBHOOK_SECRET is required when Stripe is enabled.",

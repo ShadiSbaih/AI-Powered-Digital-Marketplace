@@ -1,5 +1,5 @@
 {
-  "name": "@facet/web",
+  "name": "@pollen/web",
   "private": true,
   "version": "0.0.0",
   "type": "module",

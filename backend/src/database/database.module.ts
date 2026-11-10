@@ -1,7 +1,32 @@
-import { Module } from "@nestjs/common";
+import {
+  Injectable,
+  Module,
+  type OnApplicationBootstrap,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { TypeOrmModule } from "@nestjs/typeorm";
+import { InjectDataSource, TypeOrmModule } from "@nestjs/typeorm";
+import { DataSource } from "typeorm";
 import { entities, NeonUser } from "./entities.js";
+import { syncSchema } from "./data-source.js";
+
+/**
+ * Entity-driven synchronization is opt-in (DB_SYNCHRONIZE=true) and refused in production.
+ * Deployed databases use `npm run db:migrate`.
+ */
+@Injectable()
+class SchemaBootstrap implements OnApplicationBootstrap {
+  constructor(
+    private readonly config: ConfigService,
+    @InjectDataSource() private readonly source: DataSource,
+  ) {}
+  async onApplicationBootstrap(): Promise<void> {
+    if (
+      this.config.get<string>("DB_SYNCHRONIZE") === "true" &&
+      this.config.get<string>("NODE_ENV") !== "production"
+    )
+      await syncSchema(this.source);
+  }
+}
 
 @Module({
   imports: [
@@ -12,12 +37,13 @@ import { entities, NeonUser } from "./entities.js";
         url: config.getOrThrow<string>("DATABASE_URL"),
         schema: "public",
         entities: [...entities, NeonUser],
-        synchronize: config.get<string>("NODE_ENV") !== "production",
+        synchronize: false,
         retryAttempts: 1,
         extra: { max: 10 },
       }),
     }),
   ],
+  providers: [SchemaBootstrap],
   exports: [TypeOrmModule],
 })
 export class DatabaseModule {}

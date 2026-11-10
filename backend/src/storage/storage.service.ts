@@ -35,7 +35,7 @@ export class StorageService {
   private readonly bucket: string;
   private readonly logger = new Logger(StorageService.name);
   constructor(config: ConfigService) {
-    this.bucket = config.get<string>("S3_BUCKET", "facet-marketplace");
+    this.bucket = config.get<string>("S3_BUCKET", "pollen-marketplace");
     this.client = new S3Client({
       endpoint: config.getOrThrow<string>("AWS_ENDPOINT_URL_S3"),
       region: config.get<string>("AWS_REGION", "us-east-1"),

@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { useToast } from "../../lib/toast.js";
 import { cx, fileSize, money } from "../../lib/format.js";
-import { FacetCover } from "../../components/FacetCover.js";
+import { PollenCover } from "../../components/PollenCover.js";
 import { ErrorState, PageLoader, Spinner } from "../../components/ui.js";
 
 const EMPTY: EditorValues = {
@@ -613,7 +613,7 @@ function EditorForm({
                     onRemove={thumbnail ? () => setThumbnail(null) : undefined}
                   />
                 ) : (
-                  <FacetCover
+                  <PollenCover
                     seed={p?.id ?? form.title ?? "new"}
                     category={form.categorySlug}
                     className="aspect-[4/3] rounded-xl"
@@ -764,7 +764,7 @@ function EditorForm({
                 ))}
               </div>
               {previewMd ? (
-                <div className="prose-facet min-h-48 rounded-xl border border-line bg-paper px-4 py-2">
+                <div className="prose-pollen min-h-48 rounded-xl border border-line bg-paper px-4 py-2">
                   <Markdown>
                     {form.description || "_Nothing to preview yet._"}
                   </Markdown>
@@ -892,7 +892,7 @@ function EditorForm({
               />
             </Field>
             <div className="rounded-xl border border-line bg-paper p-4">
-              <p className="text-xs text-muted">facet.market › products</p>
+              <p className="text-xs text-muted">pollen.market › products</p>
               <p className="mt-0.5 line-clamp-1 text-lg text-[#1a0dab]">
                 {form.seoTitle || form.title || "Your product title"}
               </p>

@@ -25,7 +25,7 @@ import { useRequireAuth } from "../lib/session.js";
 import { useDownload } from "../lib/downloads.js";
 import { useToast } from "../lib/toast.js";
 import { compact, cx, date, fileSize, timeAgo } from "../lib/format.js";
-import { FacetCover } from "../components/FacetCover.js";
+import { PollenCover } from "../components/PollenCover.js";
 import { WishlistButton, ProductGrid } from "../components/ProductCard.js";
 import {
   Avatar,
@@ -53,7 +53,7 @@ function Gallery({ product }: { product: PublicProduct }) {
     <div className="card p-2.5">
       <div className="relative overflow-hidden rounded-[var(--radius-inner)]">
         {current.cover ? (
-          <FacetCover
+          <PollenCover
             seed={product.id}
             category={product.category?.slug}
             className="aspect-[4/3]"
@@ -87,7 +87,7 @@ function Gallery({ product }: { product: PublicProduct }) {
               )}
             >
               {img.cover ? (
-                <FacetCover
+                <PollenCover
                   seed={product.id}
                   category={product.category?.slug}
                   className="aspect-[4/3]"
@@ -466,9 +466,9 @@ export default function ProductDetail() {
 
   useEffect(() => {
     if (product)
-      document.title = `${product.seoTitle || product.title} — Facet`;
+      document.title = `${product.seoTitle || product.title} — Pollen`;
     return () => {
-      document.title = "Facet — Digital goods, cut to fit";
+      document.title = "Pollen — Digital goods that help you grow";
     };
   }, [product]);
 
@@ -528,7 +528,7 @@ export default function ProductDetail() {
           {product.description && (
             <section className="card p-6 sm:p-8">
               <h2 className="text-2xl">About this product</h2>
-              <div className="prose-facet mt-2">
+              <div className="prose-pollen mt-2">
                 <Markdown>{product.description}</Markdown>
               </div>
               {product.tags.length > 0 && (

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────
-   Facet design tokens (v2)
+   Pollen design tokens (v2)
    A soft grey canvas, borderless white cards with big radii, a single
    violet accent used as solid blocks, near-black contrast cards, and
    large confident numerals in Inter Tight.
@@ -220,33 +220,33 @@
     @apply badge bg-danger-soft text-danger;
   }
 
-  .prose-facet {
+  .prose-pollen {
     @apply text-[15px] leading-7 text-ink-soft;
   }
-  .prose-facet h2,
-  .prose-facet h3 {
+  .prose-pollen h2,
+  .prose-pollen h3 {
     @apply mt-7 mb-2 font-display text-lg font-semibold text-ink;
   }
-  .prose-facet p {
+  .prose-pollen p {
     @apply my-3;
   }
-  .prose-facet ul {
+  .prose-pollen ul {
     @apply my-3 list-none space-y-2 pl-0;
   }
-  .prose-facet li {
+  .prose-pollen li {
     @apply relative pl-6;
   }
-  .prose-facet li::before {
+  .prose-pollen li::before {
     content: "";
     @apply absolute left-1 top-[0.6em] size-2 rounded-full bg-iris;
   }
-  .prose-facet strong {
+  .prose-pollen strong {
     @apply font-semibold text-ink;
   }
-  .prose-facet a {
+  .prose-pollen a {
     @apply text-iris underline underline-offset-2;
   }
-  .prose-facet code {
+  .prose-pollen code {
     @apply rounded-md bg-wash px-1.5 py-0.5 font-mono text-[13px] text-ink;
   }
 }

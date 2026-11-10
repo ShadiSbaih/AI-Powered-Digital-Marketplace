@@ -1,126 +1,156 @@
 ﻿import { Injectable } from "@nestjs/common";
 import { DataSource, In } from "typeorm";
 import {
-  Category,
   OrderItem,
   Product,
   Profile,
   Review,
   WishlistItem,
 } from "../database/entities.js";
+import { searchVector } from "../database/search-support.js";
 import { CatalogQueryDto, MarketplaceStatsDto } from "./catalog.dto.js";
 import { iso, productRow, type ProductRow } from "./catalog.mapper.js";
-import { effectivePrice } from "./pricing.js";
-import { searchProducts } from "./search.js";
+import { ACTIVE_SALE_SQL, EFFECTIVE_PRICE_SQL } from "./pricing.js";
 import type {
   CategoryDto,
   ReviewDto,
   SellerDto,
 } from "../common/response.dto.js";
 
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
+
 @Injectable()
 export class CatalogRepository {
   constructor(private readonly source: DataSource) {}
 
-  private products() {
-    return this.source.getRepository(Product).find({
-      where: { status: "published" },
-      relations: { seller: true, category: true },
-    });
+  /** Published products with the joins every product card needs. */
+  private published() {
+    return this.source
+      .getRepository(Product)
+      .createQueryBuilder("p")
+      .innerJoinAndSelect("p.seller", "s")
+      .leftJoinAndSelect("p.category", "c")
+      .where("p.status = 'published'");
   }
 
   async categories(): Promise<CategoryDto[]> {
-    const [categories, products] = await Promise.all([
-      this.source
-        .getRepository(Category)
-        .find({ order: { sort_order: "ASC", name: "ASC" } }),
-      this.products(),
-    ]);
-    return categories.map((category) => ({
-      slug: category.slug,
-      name: category.name,
-      description: category.description,
-      productCount: products.filter(
-        (product) => product.category_id === category.id,
-      ).length,
+    const rows: {
+      slug: string;
+      name: string;
+      description: string | null;
+      product_count: number;
+    }[] = await this.source.query(
+      `SELECT c.slug, c.name, c.description,
+         COUNT(p.id) FILTER (WHERE p.status = 'published')::int AS product_count
+       FROM categories c
+       LEFT JOIN products p ON p.category_id = c.id
+       GROUP BY c.id
+       ORDER BY c.sort_order, c.name`,
+    );
+    return rows.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      description: row.description,
+      productCount: row.product_count,
     }));
   }
 
   async stats(): Promise<MarketplaceStatsDto> {
-    const products = await this.products();
-    const rated = products.filter((product) => Number(product.rating_avg) > 0);
+    const [row]: {
+      products: number;
+      sellers: number;
+      sales: number;
+      avg_rating: string;
+      free: number;
+    }[] = await this.source.query(
+      `SELECT COUNT(*)::int AS products,
+         COUNT(DISTINCT seller_id)::int AS sellers,
+         COALESCE(SUM(sales_count), 0)::int AS sales,
+         COALESCE(AVG(NULLIF(rating_avg, 0)), 0)::numeric(3,2) AS avg_rating,
+         COUNT(*) FILTER (WHERE price_cents = 0)::int AS free
+       FROM products WHERE status = 'published'`,
+    );
     return {
-      products: products.length,
-      sellers: new Set(products.map((product) => product.seller_id)).size,
-      sales: products.reduce((sum, product) => sum + product.sales_count, 0),
-      avgRating: rated.length
-        ? rated.reduce((sum, product) => sum + Number(product.rating_avg), 0) /
-          rated.length
-        : 0,
-      free: products.filter((product) => product.price_cents === 0).length,
+      products: row.products,
+      sellers: row.sellers,
+      sales: row.sales,
+      avgRating: Number(row.avg_rating),
+      free: row.free,
     };
   }
 
   async list(filters: CatalogQueryDto, userId?: string) {
-    const now = new Date();
-    const all = (await this.products()).filter((product) => {
-      const price = effectivePrice(product, now).finalCents;
-      const sale =
-        product.discount_percent > 0 &&
-        (!product.discount_ends_at || product.discount_ends_at > now);
-      return (
-        (!filters.category || product.category?.slug === filters.category) &&
-        (!filters.tag || product.tags.includes(filters.tag.toLowerCase())) &&
-        (!filters.seller || product.seller_id === filters.seller) &&
-        (filters.minPrice === undefined ||
-          price >= Math.round(filters.minPrice * 100)) &&
-        (filters.maxPrice === undefined ||
-          price <= Math.round(filters.maxPrice * 100)) &&
-        (filters.minRating === undefined ||
-          Number(product.rating_avg) >= filters.minRating) &&
-        (!filters.free || price === 0) &&
-        (!filters.onSale || sale)
+    const query = this.published();
+    const text = filters.q?.trim();
+    if (text)
+      query.andWhere(
+        `(${searchVector("p")} @@ websearch_to_tsquery('english', :text) OR p.title ILIKE :like)`,
+        { text, like: `%${escapeLike(text)}%` },
       );
-    });
-    const matched = filters.q?.trim()
-      ? await searchProducts(all, filters.q)
-      : all.map((product) => ({ product, score: 0 }));
-    matched.sort((a, b) => {
-      const left = a.product;
-      const right = b.product;
-      switch (filters.sort) {
-        case "relevance":
-          return b.score - a.score || right.sales_count - left.sales_count;
-        case "rating":
-          return (
-            Number(right.rating_avg) - Number(left.rating_avg) ||
-            right.rating_count - left.rating_count
+    if (filters.category)
+      query.andWhere("c.slug = :category", { category: filters.category });
+    if (filters.tag)
+      query.andWhere(":tag = ANY(p.tags)", { tag: filters.tag.toLowerCase() });
+    if (filters.seller)
+      query.andWhere("p.seller_id = :seller", { seller: filters.seller });
+    if (filters.minPrice !== undefined)
+      query.andWhere(`${EFFECTIVE_PRICE_SQL} >= :minPrice`, {
+        minPrice: Math.round(filters.minPrice * 100),
+      });
+    if (filters.maxPrice !== undefined)
+      query.andWhere(`${EFFECTIVE_PRICE_SQL} <= :maxPrice`, {
+        maxPrice: Math.round(filters.maxPrice * 100),
+      });
+    if (filters.minRating !== undefined)
+      query.andWhere("p.rating_avg >= :minRating", {
+        minRating: filters.minRating,
+      });
+    if (filters.free) query.andWhere(`${EFFECTIVE_PRICE_SQL} = 0`);
+    if (filters.onSale) query.andWhere(ACTIVE_SALE_SQL);
+
+    const total = await query.getCount();
+
+    switch (filters.sort) {
+      case "relevance":
+        if (text)
+          query.orderBy(
+            `ts_rank(${searchVector("p")}, websearch_to_tsquery('english', :text))`,
+            "DESC",
           );
-        case "newest":
-          return right.created_at.getTime() - left.created_at.getTime();
-        case "price_asc":
-          return (
-            effectivePrice(left, now).finalCents -
-              effectivePrice(right, now).finalCents ||
-            right.sales_count - left.sales_count
-          );
-        case "price_desc":
-          return (
-            effectivePrice(right, now).finalCents -
-              effectivePrice(left, now).finalCents ||
-            right.sales_count - left.sales_count
-          );
-        default:
-          return (
-            right.sales_count - left.sales_count ||
-            Number(right.rating_avg) - Number(left.rating_avg)
-          );
-      }
-    });
-    const total = matched.length;
-    const rows = matched
-      .slice((filters.page - 1) * filters.limit, filters.page * filters.limit)
-      .map(({ product }) => productRow(product));
+        else query.orderBy("p.sales_count", "DESC");
+        query.addOrderBy("p.sales_count", "DESC");
+        break;
+      case "rating":
+        query
+          .orderBy("p.rating_avg", "DESC")
+          .addOrderBy("p.rating_count", "DESC");
+        break;
+      case "newest":
+        query.orderBy("p.created_at", "DESC");
+        break;
+      case "price_asc":
+        query
+          .orderBy(EFFECTIVE_PRICE_SQL, "ASC")
+          .addOrderBy("p.sales_count", "DESC");
+        break;
+      case "price_desc":
+        query
+          .orderBy(EFFECTIVE_PRICE_SQL, "DESC")
+          .addOrderBy("p.sales_count", "DESC");
+        break;
+      default:
+        query
+          .orderBy("p.sales_count", "DESC")
+          .addOrderBy("p.rating_avg", "DESC");
+    }
+    const rows = (
+      await query
+        .addOrderBy("p.id", "ASC")
+        .offset((filters.page - 1) * filters.limit)
+        .limit(filters.limit)
+        .getMany()
+    ).map(productRow);
+
     const saved =
       userId && rows.length
         ? await this.source.getRepository(WishlistItem).findBy({
@@ -144,9 +174,25 @@ export class CatalogRepository {
   }
 
   async detailContext(row: ProductRow, userId?: string) {
-    const [reviews, products, owned, wishlisted, reviewed] = await Promise.all([
-      this.source.getRepository(Review).findBy({ product_id: row.id }),
-      this.products(),
+    const [ratings, related, owned, wishlisted, reviewed] = await Promise.all([
+      this.source.query(
+        `SELECT rating, COUNT(*)::int AS count FROM reviews WHERE product_id = $1 GROUP BY rating`,
+        [row.id],
+      ) as Promise<{ rating: number; count: number }[]>,
+      this.published()
+        .andWhere("p.id <> :id", { id: row.id })
+        .andWhere(
+          "(p.category_id = CAST(:category AS integer) OR p.tags && CAST(:tags AS text[]))",
+          { category: row.category_id, tags: row.tags },
+        )
+        .orderBy(
+          `(CASE WHEN p.category_id = CAST(:category AS integer) THEN 1 ELSE 0 END) + cardinality(ARRAY(SELECT unnest(p.tags) INTERSECT SELECT unnest(CAST(:tags AS text[]))))`,
+          "DESC",
+        )
+        .addOrderBy("p.sales_count", "DESC")
+        .addOrderBy("p.id", "ASC")
+        .limit(4)
+        .getMany(),
       userId
         ? this.source.getRepository(OrderItem).exists({
             where: {
@@ -166,25 +212,14 @@ export class CatalogRepository {
             .existsBy({ product_id: row.id, user_id: userId })
         : false,
     ]);
-    const ratings = [1, 2, 3, 4, 5].map((rating) => ({
-      rating,
-      count: reviews.filter((review) => review.rating === rating).length,
-    }));
-    const relevance = (product: Product) =>
-      (product.category_id !== null && product.category_id === row.category_id
-        ? 1
-        : 0) + product.tags.filter((tag) => row.tags.includes(tag)).length;
-    const related = products
-      .filter((product) => product.id !== row.id && relevance(product) > 0)
-      .sort(
-        (a, b) => relevance(b) - relevance(a) || b.sales_count - a.sales_count,
-      )
-      .slice(0, 4)
-      .map(productRow);
     await this.source
       .getRepository(Product)
       .increment({ id: row.id }, "view_count", 1);
-    return { ratings, related, viewer: { owned, wishlisted, reviewed } };
+    return {
+      ratings,
+      related: related.map(productRow),
+      viewer: { owned, wishlisted, reviewed },
+    };
   }
 
   async reviews(id: string): Promise<ReviewDto[]> {
@@ -210,38 +245,56 @@ export class CatalogRepository {
       .getRepository(Profile)
       .findOneBy({ id, is_seller: true });
     if (!seller) return undefined;
-    const products = await this.source
-      .getRepository(Product)
-      .findBy({ seller_id: id, status: "published" });
+    const [totals]: { product_count: number; sales: number }[] =
+      await this.source.query(
+        `SELECT COUNT(*)::int AS product_count, COALESCE(SUM(sales_count), 0)::int AS sales
+         FROM products WHERE seller_id = $1 AND status = 'published'`,
+        [id],
+      );
     return {
       id,
       name: seller.store_name ?? seller.name ?? "Member",
       bio: seller.bio,
       avatarUrl: seller.avatar_url,
       joinedAt: iso(seller.created_at),
-      productCount: products.length,
-      sales: products.reduce((sum, product) => sum + product.sales_count, 0),
+      productCount: totals.product_count,
+      sales: totals.sales,
     };
   }
 
+  /** Candidate products for the shopping assistant: keyword matches first, best sellers as filler. */
   async candidates(words: string[]): Promise<ProductRow[]> {
-    const products = await this.products();
-    const matched = words.length
-      ? await searchProducts(products, words.join(" OR "))
+    const terms = words
+      .map((word) => word.replace(/[^a-z0-9]/g, ""))
+      .filter(Boolean);
+    const vector = searchVector("p");
+    const matched = terms.length
+      ? await this.published()
+          .andWhere(
+            `(${vector} @@ to_tsquery('english', :tsquery) OR p.tags && CAST(:words AS text[]))`,
+            { tsquery: terms.join(" | "), words: terms },
+          )
+          .orderBy(
+            `ts_rank(${vector}, to_tsquery('english', :tsquery))`,
+            "DESC",
+          )
+          .addOrderBy("p.sales_count", "DESC")
+          .addOrderBy("p.id", "ASC")
+          .limit(30)
+          .getMany()
       : [];
-    matched.sort(
-      (a, b) =>
-        b.score - a.score || b.product.sales_count - a.product.sales_count,
-    );
-    const best = matched.slice(0, 30).map(({ product }) => product);
-    const used = new Set(best.map((product) => product.id));
-    const filler = products
-      .filter((product) => !used.has(product.id))
-      .sort(
-        (a, b) =>
-          b.sales_count - a.sales_count ||
-          Number(b.rating_avg) - Number(a.rating_avg),
-      );
-    return [...best, ...filler.slice(0, 40 - best.length)].map(productRow);
+    const filler = await (
+      matched.length
+        ? this.published().andWhere("p.id NOT IN (:...matched)", {
+            matched: matched.map((product) => product.id),
+          })
+        : this.published()
+    )
+      .orderBy("p.sales_count", "DESC")
+      .addOrderBy("p.rating_avg", "DESC")
+      .addOrderBy("p.id", "ASC")
+      .limit(40 - matched.length)
+      .getMany();
+    return [...matched, ...filler].map(productRow);
   }
 }

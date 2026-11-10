@@ -1,5 +1,5 @@
 {
-  "name": "facet-marketplace",
+  "name": "pollen-marketplace",
   "private": true,
   "workspaces": [
     "backend",
@@ -16,6 +16,7 @@
     "test": "npm run test --workspaces",
     "test:integration": "node scripts/test-integration.mjs",
     "test:e2e": "node scripts/test-browser.mjs",
+    "db:migrate": "npm run db:migrate -w backend",
     "db:reset": "npm run db:reset -w backend",
     "db:seed": "npm run db:seed -w backend",
     "format": "prettier --write .",

@@ -61,7 +61,7 @@ export class PaymentsService {
           success_url: `${this.origin}/orders/${order.id}?new=1&session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${this.origin}/checkout/${order.id}?canceled=1`,
         },
-        { idempotencyKey: `facet-checkout-${order.id}` },
+        { idempotencyKey: `pollen-checkout-${order.id}` },
       );
     } catch {
       throw new BadGatewayException(
