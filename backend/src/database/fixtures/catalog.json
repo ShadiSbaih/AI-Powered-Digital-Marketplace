@@ -1,0 +1,971 @@
+{
+  "categories": [
+    {
+      "slug": "ui-kits",
+      "name": "UI Kits",
+      "description": "Figma and Sketch systems, screens and components."
+    },
+    {
+      "slug": "code-templates",
+      "name": "Code Templates",
+      "description": "Starters, dashboards and boilerplates that ship."
+    },
+    {
+      "slug": "icons",
+      "name": "Icon Sets",
+      "description": "Pixel-tuned glyphs in SVG, PNG and icon fonts."
+    },
+    {
+      "slug": "illustrations",
+      "name": "Illustrations",
+      "description": "Scenes, characters and 3D renders for product work."
+    },
+    {
+      "slug": "fonts",
+      "name": "Fonts",
+      "description": "Display and text families with web licences."
+    },
+    {
+      "slug": "ebooks",
+      "name": "E-books & Guides",
+      "description": "Playbooks and handbooks from working practitioners."
+    },
+    {
+      "slug": "notion-templates",
+      "name": "Notion Templates",
+      "description": "Workspaces, planners and trackers."
+    },
+    {
+      "slug": "presets",
+      "name": "Photo Presets",
+      "description": "Lightroom presets and LUTs for consistent grading."
+    },
+    {
+      "slug": "audio",
+      "name": "Audio & SFX",
+      "description": "Interface sounds, loops and sample packs."
+    }
+  ],
+  "sellers": [
+    {
+      "id": "seed_seller_northlight",
+      "name": "Northlight Studio",
+      "bio": "A two-person product studio in Oslo building design systems and SaaS starters we use on client work first.",
+      "avatarUrl": null,
+      "joinedAgo": 35389448940
+    },
+    {
+      "id": "seed_seller_glyphworks",
+      "name": "Glyphworks",
+      "bio": "Icons, type and illustration drawn on a strict grid. Every glyph hand-hinted at 16, 20 and 24px.",
+      "avatarUrl": null,
+      "joinedAgo": 35389448940
+    },
+    {
+      "id": "seed_seller_paperpixel",
+      "name": "Paper & Pixel",
+      "bio": "Guides and Notion systems for founders, freelancers and small teams who would rather ship than organise.",
+      "avatarUrl": null,
+      "joinedAgo": 35389448940
+    },
+    {
+      "id": "seed_seller_grainfield",
+      "name": "Grainfield",
+      "bio": "Film-inspired presets and field-recorded sound for photographers and motion designers.",
+      "avatarUrl": null,
+      "joinedAgo": 35389448940
+    },
+    {
+      "id": "user_alex",
+      "name": "Northlight Studio",
+      "bio": "A two-person product studio in Oslo building design systems and SaaS starters we use on client work first.",
+      "avatarUrl": null,
+      "joinedAgo": 829513626
+    }
+  ],
+  "products": [
+    {
+      "id": "29186360-5848-4725-b6b1-1969db8eecb8",
+      "sellerId": "seed_seller_grainfield",
+      "category": "presets",
+      "slug": "cinematic-luts-pack",
+      "title": "Cinematic LUTs — Teal & Amber",
+      "tagline": "30 LUTs for Premiere, Resolve and Final Cut with log and Rec.709 versions.",
+      "description": "A grading pack built around complementary teal and amber palettes.\n\n### What's included\n- 30 .cube LUTs × 3 input profiles\n- Install guide",
+      "features": [
+        "30 LUTs in .cube format",
+        "S-Log3, V-Log and Rec.709 versions",
+        "Works in all major editors"
+      ],
+      "tags": [
+        "luts",
+        "video",
+        "color grading",
+        "premiere",
+        "davinci resolve",
+        "cinematic"
+      ],
+      "targetAudience": "Video editors and filmmakers.",
+      "seoTitle": "Cinematic LUTs — Teal & Amber",
+      "seoDescription": "30 LUTs for Premiere, Resolve and Final Cut with log and Rec.709 versions.",
+      "priceCents": 3900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "2.2.0",
+      "file": {
+        "name": "cinematic-luts-pack.zip",
+        "size": 601
+      },
+      "thumbnailUrl": "/mock/covers/cinematic-luts-pack.webp",
+      "screenshots": [],
+      "salesCount": 10,
+      "viewCount": 441,
+      "rating": 4.2,
+      "ratingCount": 5,
+      "createdAgo": 28304648940,
+      "updatedAgo": 1002248940
+    },
+    {
+      "id": "6abad3b1-b7e5-4ae0-82b0-bad3f40df1e1",
+      "sellerId": "seed_seller_grainfield",
+      "category": "audio",
+      "slug": "lofi-loops-vol-1",
+      "title": "Lo-fi Loops Vol. 1",
+      "tagline": "60 royalty-free lo-fi loops and stems for videos and streams. Free.",
+      "description": "Warm, dusty loops for background music.\n\n### What's included\n- 60 loops (WAV) with stems",
+      "features": [
+        "60 loops with stems",
+        "Tempo and key labelled",
+        "Royalty-free"
+      ],
+      "tags": ["audio", "music", "lofi", "loops", "free", "royalty free"],
+      "targetAudience": "Video creators and streamers.",
+      "seoTitle": "Lo-fi Loops Vol. 1",
+      "seoDescription": "60 royalty-free lo-fi loops and stems for videos and streams. Free.",
+      "priceCents": 0,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "1.1.0",
+      "file": {
+        "name": "lofi-loops-vol-1.zip",
+        "size": 527
+      },
+      "thumbnailUrl": "/mock/covers/lofi-loops-vol-1.webp",
+      "screenshots": [],
+      "salesCount": 14,
+      "viewCount": 436,
+      "rating": 4.75,
+      "ratingCount": 4,
+      "createdAgo": 27527048940,
+      "updatedAgo": 915848940
+    },
+    {
+      "id": "e0900a27-c7e7-44bc-a63e-9297ba21503c",
+      "sellerId": "seed_seller_grainfield",
+      "category": "audio",
+      "slug": "tactile-ui-sounds",
+      "title": "Tactile — UI Sound Pack",
+      "tagline": "180 interface sounds recorded from real switches, paper and glass.",
+      "description": "Interface sounds recorded from physical objects, then trimmed for UI.\n\n### What's included\n- 180 WAV (48kHz/24-bit) and OGG files\n- Royalty-free licence",
+      "features": [
+        "180 sounds in WAV and OGG",
+        "Taps, toggles, notifications and errors",
+        "Royalty-free for apps and games"
+      ],
+      "tags": ["audio", "ui sounds", "sfx", "wav", "app", "game"],
+      "targetAudience": "App, game and motion designers adding sound to interfaces.",
+      "seoTitle": "Tactile — UI Sound Pack",
+      "seoDescription": "180 interface sounds recorded from real switches, paper and glass.",
+      "priceCents": 2500,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "3.0.0",
+      "file": {
+        "name": "tactile-ui-sounds.zip",
+        "size": 583
+      },
+      "thumbnailUrl": "/mock/covers/tactile-ui-sounds.webp",
+      "screenshots": [],
+      "salesCount": 15,
+      "viewCount": 491,
+      "rating": 4.14,
+      "ratingCount": 7,
+      "createdAgo": 26749448940,
+      "updatedAgo": 829448940
+    },
+    {
+      "id": "df22e76f-b514-49a2-b358-40a68c402509",
+      "sellerId": "seed_seller_grainfield",
+      "category": "presets",
+      "slug": "nordic-moody-presets",
+      "title": "Nordic Moody Presets",
+      "tagline": "Muted greens and deep shadows for landscape and travel photography.",
+      "description": "Presets built on a winter in Northern Norway.\n\n### What's included\n- XMP and DNG presets",
+      "features": ["16 presets", "Mobile and desktop versions"],
+      "tags": ["lightroom", "presets", "moody", "landscape", "travel"],
+      "targetAudience": "Landscape and travel photographers.",
+      "seoTitle": "Nordic Moody Presets",
+      "seoDescription": "Muted greens and deep shadows for landscape and travel photography.",
+      "priceCents": 1900,
+      "discountPercent": 40,
+      "status": "published",
+      "version": "2.4.0",
+      "file": {
+        "name": "nordic-moody-presets.zip",
+        "size": 525
+      },
+      "thumbnailUrl": "/mock/covers/nordic-moody-presets.webp",
+      "screenshots": [],
+      "salesCount": 13,
+      "viewCount": 599,
+      "rating": 4,
+      "ratingCount": 7,
+      "createdAgo": 25971848940,
+      "updatedAgo": 2471048940
+    },
+    {
+      "id": "ca3ed582-85cb-4a3a-8b59-92ed3acd7444",
+      "sellerId": "seed_seller_grainfield",
+      "category": "presets",
+      "slug": "kodak-portra-lightroom-presets",
+      "title": "Portra Film — Lightroom Presets",
+      "tagline": "24 presets modelled on Portra 160, 400 and 800 film stocks.",
+      "description": "Calibrated against scanned rolls of Portra 160, 400 and 800.\n\n### What's included\n- XMP and DNG presets\n- 12 .cube LUTs\n- Install guide",
+      "features": [
+        "24 Lightroom presets (desktop + mobile)",
+        "Matching .cube LUTs for video",
+        "Grain and halation variants"
+      ],
+      "tags": [
+        "lightroom",
+        "presets",
+        "film",
+        "photography",
+        "portrait",
+        "luts"
+      ],
+      "targetAudience": "Portrait and wedding photographers chasing a film look.",
+      "seoTitle": "Portra Film — Lightroom Presets",
+      "seoDescription": "24 presets modelled on Portra 160, 400 and 800 film stocks.",
+      "priceCents": 2900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "1.3.0",
+      "file": {
+        "name": "kodak-portra-lightroom-presets.zip",
+        "size": 574
+      },
+      "thumbnailUrl": "/mock/covers/kodak-portra-lightroom-presets.webp",
+      "screenshots": [],
+      "salesCount": 18,
+      "viewCount": 829,
+      "rating": 5,
+      "ratingCount": 3,
+      "createdAgo": 25194248940,
+      "updatedAgo": 2384648940
+    },
+    {
+      "id": "c12cbea3-3c9e-47ff-a12b-8128129d3c94",
+      "sellerId": "seed_seller_paperpixel",
+      "category": "ebooks",
+      "slug": "design-systems-handbook",
+      "title": "The Practical Design Systems Handbook",
+      "tagline": "How small teams build, document and govern a design system that gets used.",
+      "description": "A practical guide to design systems for teams of 2 to 20.\n\n### What's included\n- PDF and EPUB\n- Notion templates for RFCs and changelogs",
+      "features": [
+        "180 pages, PDF and EPUB",
+        "Governance and contribution templates",
+        "Token naming cheat sheet"
+      ],
+      "tags": ["ebook", "design system", "figma", "documentation", "pdf"],
+      "targetAudience": "Designers and front-end engineers starting or rescuing a design system.",
+      "seoTitle": "The Practical Design Systems Handbook",
+      "seoDescription": "How small teams build, document and govern a design system that gets used.",
+      "priceCents": 3400,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "3.2.0",
+      "file": {
+        "name": "design-systems-handbook.zip",
+        "size": 580
+      },
+      "thumbnailUrl": "/mock/covers/design-systems-handbook.webp",
+      "screenshots": [],
+      "salesCount": 12,
+      "viewCount": 493,
+      "rating": 5,
+      "ratingCount": 7,
+      "createdAgo": 24416648940,
+      "updatedAgo": 2298248940
+    },
+    {
+      "id": "a7997a58-f50b-42ce-8aef-2cc7c6407b3f",
+      "sellerId": "seed_seller_paperpixel",
+      "category": "notion-templates",
+      "slug": "student-planner-notion",
+      "title": "Semester Planner for Notion",
+      "tagline": "Courses, assignments, exams and grade tracking in one aesthetic dashboard.",
+      "description": "Keep every course, deadline and grade in one place.\n\n### What's included\n- Notion template link\n- Setup guide",
+      "features": [
+        "Assignment tracker with due-date views",
+        "Grade calculator",
+        "Exam revision planner"
+      ],
+      "tags": ["notion", "student", "planner", "study", "productivity"],
+      "targetAudience": "University and high-school students.",
+      "seoTitle": "Semester Planner for Notion",
+      "seoDescription": "Courses, assignments, exams and grade tracking in one aesthetic dashboard.",
+      "priceCents": 900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "2.1.0",
+      "file": {
+        "name": "student-planner-notion.zip",
+        "size": 547
+      },
+      "thumbnailUrl": "/mock/covers/student-planner-notion.webp",
+      "screenshots": [],
+      "salesCount": 16,
+      "viewCount": 321,
+      "rating": 4.5,
+      "ratingCount": 6,
+      "createdAgo": 23639048940,
+      "updatedAgo": 2211848940
+    },
+    {
+      "id": "2aba1755-8196-40ad-af64-a2ffa2a4a65c",
+      "sellerId": "seed_seller_paperpixel",
+      "category": "notion-templates",
+      "slug": "content-calendar-notion",
+      "title": "Content Calendar for Notion",
+      "tagline": "Plan, write and publish across blog, newsletter and social from one board.",
+      "description": "A free Notion board for planning content across channels.\n\n### What's included\n- Notion template link",
+      "features": [
+        "Kanban and calendar views",
+        "Repurposing checklist",
+        "Free forever"
+      ],
+      "tags": [
+        "notion",
+        "content calendar",
+        "free",
+        "marketing",
+        "social media"
+      ],
+      "targetAudience": "Creators and small marketing teams.",
+      "seoTitle": "Content Calendar for Notion",
+      "seoDescription": "Plan, write and publish across blog, newsletter and social from one board.",
+      "priceCents": 0,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "1.0.0",
+      "file": {
+        "name": "content-calendar-notion.zip",
+        "size": 539
+      },
+      "thumbnailUrl": "/mock/covers/content-calendar-notion.webp",
+      "screenshots": [],
+      "salesCount": 21,
+      "viewCount": 552,
+      "rating": 4,
+      "ratingCount": 8,
+      "createdAgo": 22861448940,
+      "updatedAgo": 2125448940
+    },
+    {
+      "id": "76a6c5de-d8ab-4564-8c59-6e975f228980",
+      "sellerId": "seed_seller_paperpixel",
+      "category": "notion-templates",
+      "slug": "founder-os-notion",
+      "title": "Founder OS for Notion",
+      "tagline": "One Notion workspace for goals, CRM, hiring, investors and weekly reviews.",
+      "description": "Founder OS connects goals, people and pipelines in one Notion workspace so your weekly review takes 20 minutes.\n\n### What's included\n- Notion template (duplicate link)\n- 25-minute video walkthrough",
+      "features": [
+        "OKR and weekly review system",
+        "Lightweight CRM and investor pipeline",
+        "Hiring tracker with scorecards",
+        "Video walkthrough"
+      ],
+      "tags": ["notion", "productivity", "startup", "crm", "okr", "template"],
+      "targetAudience": "Early-stage founders running the company from Notion.",
+      "seoTitle": "Founder OS for Notion",
+      "seoDescription": "One Notion workspace for goals, CRM, hiring, investors and weekly reviews.",
+      "priceCents": 3900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "3.4.0",
+      "file": {
+        "name": "founder-os-notion.zip",
+        "size": 583
+      },
+      "thumbnailUrl": "/mock/covers/founder-os-notion.webp",
+      "screenshots": [],
+      "salesCount": 25,
+      "viewCount": 1084,
+      "rating": 4.5,
+      "ratingCount": 12,
+      "createdAgo": 22083848940,
+      "updatedAgo": 2039048940
+    },
+    {
+      "id": "ff0b09b7-84f3-4a86-8c52-03ebd21e03aa",
+      "sellerId": "seed_seller_paperpixel",
+      "category": "ebooks",
+      "slug": "freelance-design-contracts-kit",
+      "title": "Freelance Design Contracts Kit",
+      "tagline": "Lawyer-reviewed contract, proposal and invoice templates for freelancers.",
+      "description": "Everything you need to sign and get paid on a freelance project.\n\n### What's included\n- 6 legal templates (DOCX + Google Docs)\n- Proposal and invoice templates\n- Short guide to scope and change requests",
+      "features": [
+        "Contract, SOW and NDA templates",
+        "Proposal template in Google Docs and Notion",
+        "Invoice and late-payment email templates"
+      ],
+      "tags": [
+        "freelance",
+        "contracts",
+        "templates",
+        "design business",
+        "proposal",
+        "invoice"
+      ],
+      "targetAudience": "Freelance designers and developers who want to stop rewriting contracts.",
+      "seoTitle": "Freelance Design Contracts Kit",
+      "seoDescription": "Lawyer-reviewed contract, proposal and invoice templates for freelancers.",
+      "priceCents": 2400,
+      "discountPercent": 25,
+      "status": "published",
+      "version": "2.3.0",
+      "file": {
+        "name": "freelance-design-contracts-kit.zip",
+        "size": 595
+      },
+      "thumbnailUrl": "/mock/covers/freelance-design-contracts-kit.webp",
+      "screenshots": [],
+      "salesCount": 14,
+      "viewCount": 519,
+      "rating": 4.71,
+      "ratingCount": 7,
+      "createdAgo": 21306248940,
+      "updatedAgo": 1952648940
+    },
+    {
+      "id": "81365dfe-0d41-42b8-ae99-8ffc0d46a9f2",
+      "sellerId": "seed_seller_paperpixel",
+      "category": "ebooks",
+      "slug": "pricing-your-saas-playbook",
+      "title": "Pricing Your SaaS — The Playbook",
+      "tagline": "A 140-page guide to packaging, pricing pages and raising prices without churn.",
+      "description": "Most SaaS products are underpriced. This playbook walks through choosing a value metric, designing tiers and raising prices with existing customers.\n\n### What's included\n- PDF and EPUB\n- Pricing model spreadsheet\n- 28 annotated pricing page teardowns",
+      "features": [
+        "140 pages, PDF and EPUB",
+        "28 pricing page teardowns",
+        "Spreadsheet models for tiers and usage pricing",
+        "Email scripts for price increases"
+      ],
+      "tags": ["ebook", "saas", "pricing", "startup", "pdf", "growth"],
+      "targetAudience": "SaaS founders and product managers setting or changing prices.",
+      "seoTitle": "Pricing Your SaaS — The Playbook",
+      "seoDescription": "A 140-page guide to packaging, pricing pages and raising prices without churn.",
+      "priceCents": 2900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "1.2.0",
+      "file": {
+        "name": "pricing-your-saas-playbook.zip",
+        "size": 643
+      },
+      "thumbnailUrl": "/mock/covers/pricing-your-saas-playbook.webp",
+      "screenshots": [],
+      "salesCount": 17,
+      "viewCount": 698,
+      "rating": 4.5,
+      "ratingCount": 6,
+      "createdAgo": 20528648940,
+      "updatedAgo": 1866248940
+    },
+    {
+      "id": "ba40111b-c59e-4218-9724-347aa11a3df2",
+      "sellerId": "seed_seller_glyphworks",
+      "category": "fonts",
+      "slug": "margin-serif-free-font",
+      "title": "Margin Serif",
+      "tagline": "A free text serif for long-form reading, with regular and italic.",
+      "description": "Margin is a calm text serif for long reading on screens, released free under the OFL.\n\n### What's included\n- OTF and WOFF2\n- Specimen PDF",
+      "features": ["Regular and italic", "Open Font Licence", "WOFF2 included"],
+      "tags": ["font", "serif", "free", "editorial", "web font"],
+      "targetAudience": "Writers, bloggers and editorial designers.",
+      "seoTitle": "Margin Serif",
+      "seoDescription": "A free text serif for long-form reading, with regular and italic.",
+      "priceCents": 0,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "3.1.0",
+      "file": {
+        "name": "margin-serif-free-font.zip",
+        "size": 538
+      },
+      "thumbnailUrl": "/mock/covers/margin-serif-free-font.webp",
+      "screenshots": [],
+      "salesCount": 15,
+      "viewCount": 603,
+      "rating": 4.4,
+      "ratingCount": 5,
+      "createdAgo": 19751048940,
+      "updatedAgo": 1779848940
+    },
+    {
+      "id": "bd0754ed-645b-4e9d-9620-3f3bb141d2fc",
+      "sellerId": "seed_seller_glyphworks",
+      "category": "fonts",
+      "slug": "halden-grotesk-font-family",
+      "title": "Halden Grotesk — Font Family",
+      "tagline": "A sharp neo-grotesk in 9 weights with variable font and web licence.",
+      "description": "Halden is a neo-grotesk with ink traps that open up at small sizes and tighten into sharp shapes at display sizes.\n\n### What's included\n- OTF, TTF, WOFF2\n- Variable font\n- Licence for desktop and up to 500k monthly web views",
+      "features": [
+        "9 weights plus italics",
+        "Variable font (wght)",
+        "Latin Extended, 600+ glyphs",
+        "Desktop and web licence"
+      ],
+      "tags": [
+        "font",
+        "typeface",
+        "sans serif",
+        "grotesk",
+        "variable font",
+        "web font"
+      ],
+      "targetAudience": "Brand and product designers looking for a characterful UI and display sans.",
+      "seoTitle": "Halden Grotesk — Font Family",
+      "seoDescription": "A sharp neo-grotesk in 9 weights with variable font and web licence.",
+      "priceCents": 5900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "2.0.0",
+      "file": {
+        "name": "halden-grotesk-font-family.zip",
+        "size": 619
+      },
+      "thumbnailUrl": "/mock/covers/halden-grotesk-font-family.webp",
+      "screenshots": [],
+      "salesCount": 14,
+      "viewCount": 253,
+      "rating": 4.71,
+      "ratingCount": 7,
+      "createdAgo": 18973448940,
+      "updatedAgo": 1693448940
+    },
+    {
+      "id": "dff4eefb-9f05-4e89-bdee-791e6236e250",
+      "sellerId": "seed_seller_glyphworks",
+      "category": "illustrations",
+      "slug": "people-of-work-illustrations",
+      "title": "People of Work — Character Kit",
+      "tagline": "A mix-and-match character builder with 900 parts and 40 poses.",
+      "description": "Build inclusive characters in minutes: swap heads, outfits, poses and props.\n\n### What's included\n- Figma builder file\n- 200 pre-built SVG characters",
+      "features": [
+        "900 interchangeable parts",
+        "40 poses and 120 props",
+        "Figma and SVG"
+      ],
+      "tags": [
+        "illustrations",
+        "characters",
+        "vector",
+        "figma",
+        "svg",
+        "diversity"
+      ],
+      "targetAudience": "Designers illustrating SaaS marketing pages and docs.",
+      "seoTitle": "People of Work — Character Kit",
+      "seoDescription": "A mix-and-match character builder with 900 parts and 40 poses.",
+      "priceCents": 3500,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "1.4.0",
+      "file": {
+        "name": "people-of-work-illustrations.zip",
+        "size": 581
+      },
+      "thumbnailUrl": "/mock/covers/people-of-work-illustrations.webp",
+      "screenshots": [],
+      "salesCount": 7,
+      "viewCount": 197,
+      "rating": 3.2,
+      "ratingCount": 5,
+      "createdAgo": 18195848940,
+      "updatedAgo": 1607048940
+    },
+    {
+      "id": "c668b591-425a-4d46-b20e-3f5099a225b6",
+      "sellerId": "seed_seller_glyphworks",
+      "category": "illustrations",
+      "slug": "softscape-3d-illustrations",
+      "title": "Softscape 3D Illustrations",
+      "tagline": "60 soft-clay 3D scenes for onboarding, empty states and landing pages.",
+      "description": "Softscape is a set of soft-clay 3D scenes designed for the moments products usually leave blank.\n\n### What's included\n- 60 scenes, 4K transparent PNG and WebP\n- Blender source with materials and lighting",
+      "features": [
+        "60 scenes rendered at 4K",
+        "Blender source files",
+        "Transparent PNG and WebP",
+        "Colour variants for light UIs"
+      ],
+      "tags": [
+        "3d",
+        "illustrations",
+        "blender",
+        "empty states",
+        "onboarding",
+        "png"
+      ],
+      "targetAudience": "Product and marketing designers who want friendly 3D art without a 3D artist.",
+      "seoTitle": "Softscape 3D Illustrations",
+      "seoDescription": "60 soft-clay 3D scenes for onboarding, empty states and landing pages.",
+      "priceCents": 4900,
+      "discountPercent": 15,
+      "status": "published",
+      "version": "3.3.0",
+      "file": {
+        "name": "softscape-3d-illustrations.zip",
+        "size": 596
+      },
+      "thumbnailUrl": "/mock/covers/softscape-3d-illustrations.webp",
+      "screenshots": [],
+      "salesCount": 17,
+      "viewCount": 326,
+      "rating": 4.4,
+      "ratingCount": 10,
+      "createdAgo": 17418248940,
+      "updatedAgo": 1520648940
+    },
+    {
+      "id": "df3f4401-870f-4ddb-9136-6c500b82f1d5",
+      "sellerId": "seed_seller_glyphworks",
+      "category": "icons",
+      "slug": "duo-tone-finance-icons",
+      "title": "Duotone Finance Icons",
+      "tagline": "320 two-colour icons for fintech, crypto and accounting products.",
+      "description": "Two-colour icons where the accent layer is a CSS variable, so they adapt to any brand.\n\n### What's included\n- 320 icons in SVG\n- Figma library",
+      "features": [
+        "320 duotone icons",
+        "Recolourable via CSS variables",
+        "SVG and Figma"
+      ],
+      "tags": ["icons", "duotone", "finance", "fintech", "crypto", "svg"],
+      "targetAudience": "Designers building finance dashboards and banking apps.",
+      "seoTitle": "Duotone Finance Icons",
+      "seoDescription": "320 two-colour icons for fintech, crypto and accounting products.",
+      "priceCents": 1900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "2.2.0",
+      "file": {
+        "name": "duo-tone-finance-icons.zip",
+        "size": 555
+      },
+      "thumbnailUrl": "/mock/covers/duo-tone-finance-icons.webp",
+      "screenshots": [],
+      "salesCount": 7,
+      "viewCount": 316,
+      "rating": 3.75,
+      "ratingCount": 4,
+      "createdAgo": 16640648940,
+      "updatedAgo": 1434248940
+    },
+    {
+      "id": "bdbe43f9-e761-43a5-9901-1e2d8d816b58",
+      "sellerId": "seed_seller_glyphworks",
+      "category": "icons",
+      "slug": "lumen-icons-2400",
+      "title": "Lumen Icons — 2,400 Line Icons",
+      "tagline": "A consistent line icon family in 3 weights, drawn on a 24px grid.",
+      "description": "Lumen is a line icon family drawn on a 24px grid with 1.5px strokes, tuned at small sizes.\n\n### What's included\n- 2,400 icons × 3 weights\n- SVG, PNG (1×, 2×), WOFF2 icon font\n- React package with tree-shaking\n- Figma component library",
+      "features": [
+        "2,400 icons across 28 categories",
+        "Light, regular and bold weights",
+        "SVG, PNG, icon font and React components",
+        "Figma library with variants"
+      ],
+      "tags": ["icons", "svg", "line icons", "figma", "react", "icon font"],
+      "targetAudience": "Product designers and developers who need one icon family that covers everything.",
+      "seoTitle": "Lumen Icons — 2,400 Line Icons",
+      "seoDescription": "A consistent line icon family in 3 weights, drawn on a 24px grid.",
+      "priceCents": 3900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "1.1.0",
+      "file": {
+        "name": "lumen-icons-2400.zip",
+        "size": 639
+      },
+      "thumbnailUrl": "/mock/covers/lumen-icons-2400.webp",
+      "screenshots": [],
+      "salesCount": 15,
+      "viewCount": 496,
+      "rating": 5,
+      "ratingCount": 6,
+      "createdAgo": 15863048940,
+      "updatedAgo": 1347848940
+    },
+    {
+      "id": "cbd62670-c418-4acf-a2ab-d3906bf81544",
+      "sellerId": "user_alex",
+      "category": "code-templates",
+      "slug": "relay-react-native-starter",
+      "title": "Relay — React Native Expo Starter",
+      "tagline": "Expo Router app with auth, push notifications, in-app purchases and theming.",
+      "description": "Relay is a React Native starter that ships with the pieces app-store apps actually need.\n\n### What's included\n- Expo SDK project with TypeScript\n- Auth, onboarding, paywall and settings screens\n- CI workflow for EAS builds",
+      "features": [
+        "Expo Router with typed routes",
+        "Email and OAuth sign-in screens",
+        "Push notifications and deep links",
+        "RevenueCat in-app purchases",
+        "Light and dark themes"
+      ],
+      "tags": [
+        "react native",
+        "expo",
+        "mobile",
+        "starter",
+        "typescript",
+        "ios",
+        "android"
+      ],
+      "targetAudience": "Mobile developers starting a cross-platform app.",
+      "seoTitle": "Relay — React Native Expo Starter",
+      "seoDescription": "Expo Router app with auth, push notifications, in-app purchases and theming.",
+      "priceCents": 6900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "3.0.0",
+      "file": {
+        "name": "relay-react-native-starter.zip",
+        "size": 638
+      },
+      "thumbnailUrl": "/mock/covers/relay-react-native-starter.webp",
+      "screenshots": [],
+      "salesCount": 9,
+      "viewCount": 389,
+      "rating": 4.6,
+      "ratingCount": 5,
+      "createdAgo": 15085448940,
+      "updatedAgo": 1261448940
+    },
+    {
+      "id": "2e84cf38-b3a7-483a-85fc-7fba38a254f1",
+      "sellerId": "user_alex",
+      "category": "code-templates",
+      "slug": "folio-astro-portfolio-template",
+      "title": "Folio — Astro Portfolio Template",
+      "tagline": "A fast, content-first portfolio for designers and developers. Free.",
+      "description": "Folio is our free Astro portfolio template. Write case studies in Markdown, push, and it deploys.\n\n### What's included\n- Astro project with typed content collections\n- Three case-study layouts\n- Automatic Open Graph images",
+      "features": [
+        "Astro with content collections",
+        "Perfect Lighthouse scores out of the box",
+        "Case-study layouts with MDX",
+        "RSS, sitemap and Open Graph images"
+      ],
+      "tags": [
+        "astro",
+        "portfolio",
+        "template",
+        "free",
+        "markdown",
+        "tailwind"
+      ],
+      "targetAudience": "Designers and developers who want a portfolio online this weekend.",
+      "seoTitle": "Folio — Astro Portfolio Template",
+      "seoDescription": "A fast, content-first portfolio for designers and developers. Free.",
+      "priceCents": 0,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "2.4.0",
+      "file": {
+        "name": "folio-astro-portfolio-template.zip",
+        "size": 624
+      },
+      "thumbnailUrl": "/mock/covers/folio-astro-portfolio-template.webp",
+      "screenshots": [],
+      "salesCount": 29,
+      "viewCount": 990,
+      "rating": 4.64,
+      "ratingCount": 11,
+      "createdAgo": 14307848940,
+      "updatedAgo": 1175048940
+    },
+    {
+      "id": "b602b96b-af47-4acc-8c2d-787491d1c46a",
+      "sellerId": "user_alex",
+      "category": "ui-kits",
+      "slug": "pocket-mobile-banking-ui-kit",
+      "title": "Pocket — Mobile Banking UI Kit",
+      "tagline": "86 iOS and Android screens for fintech apps, from onboarding to card controls.",
+      "description": "Pocket covers the flows every money app needs, designed with the edge cases left in: failed transfers, frozen cards, pending KYC.\n\n### What's included\n- 86 screens in light and dark\n- Component library with 200+ elements\n- Clickable prototype",
+      "features": [
+        "86 screens for iOS and Android",
+        "Onboarding, KYC, cards, transfers and insights flows",
+        "Built with auto-layout and variants",
+        "Prototype links included"
+      ],
+      "tags": [
+        "figma",
+        "mobile",
+        "fintech",
+        "banking",
+        "ios",
+        "android",
+        "ui kit"
+      ],
+      "targetAudience": "Designers working on fintech, wallet and banking apps.",
+      "seoTitle": "Pocket — Mobile Banking UI Kit",
+      "seoDescription": "86 iOS and Android screens for fintech apps, from onboarding to card controls.",
+      "priceCents": 5900,
+      "discountPercent": 30,
+      "status": "published",
+      "version": "1.3.0",
+      "file": {
+        "name": "pocket-mobile-banking-ui-kit.zip",
+        "size": 666
+      },
+      "thumbnailUrl": "/mock/covers/pocket-mobile-banking-ui-kit.webp",
+      "screenshots": [],
+      "salesCount": 9,
+      "viewCount": 334,
+      "rating": 4.5,
+      "ratingCount": 6,
+      "createdAgo": 13530248940,
+      "updatedAgo": 1088648940
+    },
+    {
+      "id": "60d24848-7804-493b-a599-611d400a07ae",
+      "sellerId": "user_alex",
+      "category": "ui-kits",
+      "slug": "meridian-design-system",
+      "title": "Meridian Design System for Figma",
+      "tagline": "Variables-first Figma system with 600+ components, light and dark modes.",
+      "description": "Meridian is a Figma design system built entirely on variables, so rebranding is a matter of changing a few tokens.\n\n### What's included\n- 600+ components with variants and auto-layout\n- 120 ready-made screens for web and mobile\n- Token export compatible with Tailwind and CSS custom properties\n- Documentation pages inside the file",
+      "features": [
+        "600+ components built on Figma variables",
+        "Light, dark and high-contrast modes",
+        "Responsive web and mobile templates",
+        "Token export for Tailwind and CSS",
+        "Monthly updates"
+      ],
+      "tags": [
+        "figma",
+        "design system",
+        "components",
+        "variables",
+        "ui kit",
+        "dark mode"
+      ],
+      "targetAudience": "Product designers and design-system teams who want a solid foundation they can rebrand in an afternoon.",
+      "seoTitle": "Meridian Design System for Figma",
+      "seoDescription": "Variables-first Figma system with 600+ components, light and dark modes.",
+      "priceCents": 9900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "3.2.0",
+      "file": {
+        "name": "meridian-design-system.zip",
+        "size": 669
+      },
+      "thumbnailUrl": "/mock/covers/meridian-design-system.webp",
+      "screenshots": [],
+      "salesCount": 12,
+      "viewCount": 290,
+      "rating": 3.67,
+      "ratingCount": 6,
+      "createdAgo": 12752648940,
+      "updatedAgo": 1002248940
+    },
+    {
+      "id": "f2112b5a-8fff-422a-8364-d7fe1f23b721",
+      "sellerId": "user_alex",
+      "category": "code-templates",
+      "slug": "launchpad-nextjs-saas-starter",
+      "title": "Launchpad — Next.js SaaS Starter",
+      "tagline": "Auth, Stripe subscriptions, Postgres and a marketing site, wired together and tested.",
+      "description": "Launchpad gives you the first three weeks of a SaaS build on day one.\n\nAuthentication, subscription billing, a Postgres schema with migrations, transactional email and a marketing site are already connected and covered by end-to-end tests.\n\n### What's included\n- Next.js App Router project with TypeScript\n- Stripe Checkout, customer portal and webhook handlers\n- Drizzle ORM schema for users, teams and subscriptions\n- MDX blog and docs\n- Deployment guide for Vercel and Fly.io",
+      "features": [
+        "Next.js App Router with server actions",
+        "Stripe subscriptions with webhook handling",
+        "Postgres + Drizzle schema and migrations",
+        "Marketing site, blog and docs pages",
+        "Playwright end-to-end tests"
+      ],
+      "tags": [
+        "nextjs",
+        "saas",
+        "stripe",
+        "postgres",
+        "boilerplate",
+        "typescript",
+        "starter"
+      ],
+      "targetAudience": "Indie hackers and small teams launching a subscription product who want the boring parts done right.",
+      "seoTitle": "Launchpad — Next.js SaaS Starter",
+      "seoDescription": "Auth, Stripe subscriptions, Postgres and a marketing site, wired together and tested.",
+      "priceCents": 14900,
+      "discountPercent": 0,
+      "status": "published",
+      "version": "2.1.0",
+      "file": {
+        "name": "launchpad-nextjs-saas-starter.zip",
+        "size": 763
+      },
+      "thumbnailUrl": "/mock/covers/launchpad-nextjs-saas-starter.webp",
+      "screenshots": [],
+      "salesCount": 20,
+      "viewCount": 723,
+      "rating": 4.45,
+      "ratingCount": 11,
+      "createdAgo": 11975048940,
+      "updatedAgo": 915848940
+    },
+    {
+      "id": "53227b9d-c0d3-457d-aafd-5fe0e336afef",
+      "sellerId": "user_alex",
+      "category": "code-templates",
+      "slug": "orbit-saas-admin-dashboard",
+      "title": "Orbit — SaaS Admin Dashboard",
+      "tagline": "A React + Tailwind admin with auth screens, billing, team management and 40+ pages.",
+      "description": "Orbit is the admin dashboard we kept rebuilding for client SaaS projects, finally packaged properly.\n\nIt ships as a Vite + React 19 app with TypeScript, Tailwind CSS v4 and a small set of headless primitives, so it reads like code you would have written yourself. Pages are wired with mock data and typed API hooks; swap in your backend and go.\n\n### What's included\n- 42 pages: overview, analytics, customers, billing, invoices, team, settings, auth\n- 70+ components with keyboard and screen-reader support\n- Light and dark themes driven by CSS variables\n- Figma file with matching components and auto-layout",
+      "features": [
+        "42 responsive pages incl. billing, teams and settings",
+        "React 19, TypeScript and Tailwind CSS v4",
+        "Recharts analytics widgets with dark mode",
+        "Role-based navigation and protected routes",
+        "Figma source file included"
+      ],
+      "tags": [
+        "react",
+        "admin dashboard",
+        "saas",
+        "tailwind",
+        "typescript",
+        "vite",
+        "charts"
+      ],
+      "targetAudience": "SaaS founders and front-end developers who need a production-grade admin without building the shell from scratch.",
+      "seoTitle": "Orbit — SaaS Admin Dashboard",
+      "seoDescription": "A React + Tailwind admin with auth screens, billing, team management and 40+ pages.",
+      "priceCents": 7900,
+      "discountPercent": 20,
+      "status": "published",
+      "version": "1.0.0",
+      "file": {
+        "name": "orbit-saas-admin-dashboard.zip",
+        "size": 852
+      },
+      "thumbnailUrl": "/mock/covers/orbit-saas-admin-dashboard.webp",
+      "screenshots": [],
+      "salesCount": 22,
+      "viewCount": 751,
+      "rating": 4.55,
+      "ratingCount": 11,
+      "createdAgo": 11197448940,
+      "updatedAgo": 829448940
+    }
+  ]
+}
