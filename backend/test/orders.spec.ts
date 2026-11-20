@@ -1,81 +1,71 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import type Stripe from "stripe";
 import { ConfigService } from "@nestjs/config";
 import { OrdersService } from "../src/orders/orders.service.js";
 import { OrdersRepository } from "../src/orders/orders.repository.js";
 import { PaymentsService } from "../src/payments/payments.service.js";
 import { StorageService } from "../src/storage/storage.service.js";
 import type { Order } from "../src/database/entities.js";
-describe("payment fulfillment", () => {
+
+describe("whatsapp payment flow", () => {
   const repository = {
-    byId: jest.fn<OrdersRepository["byId"]>(),
+    own: jest.fn<OrdersRepository["own"]>(),
+    setBuyerConfirmed: jest.fn<OrdersRepository["setBuyerConfirmed"]>(),
+    setSellerConfirmed: jest.fn<OrdersRepository["setSellerConfirmed"]>(),
     markPaid: jest.fn<OrdersRepository["markPaid"]>(),
   };
+  const config = new ConfigService({
+    WHATSAPP_PHONE: "1234567890",
+    CLIENT_ORIGIN: "http://localhost:5173",
+  });
+  const payments = new PaymentsService(config);
   const service = new OrdersService(
     repository as unknown as OrdersRepository,
-    {} as PaymentsService,
+    payments,
     {} as StorageService,
   );
-  const session = (changes: Partial<Stripe.Checkout.Session> = {}) =>
-    ({
-      id: "cs_test_one",
-      metadata: { orderId: "order" },
-      payment_status: "paid",
-      currency: "usd",
-      amount_total: 1000,
-      payment_intent: null,
-      ...changes,
-    }) as Stripe.Checkout.Session;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    repository.byId.mockResolvedValue({
-      id: "order",
-      status: "pending",
-      payment_ref: "cs_test_one",
-      total_cents: 1000,
+  });
+
+  it("reports whatsapp provider in payments configuration", () => {
+    expect(payments.configuration().provider).toBe("whatsapp");
+    expect(payments.configuration().whatsappPhone).toBe("1234567890");
+  });
+
+  it("generates correct WhatsApp link with receipt number and amount", async () => {
+    repository.own.mockResolvedValue({
+      id: "order_123",
+      receipt_number: "FCT-2026-ABC",
+      total_cents: 2500,
+      status: "pending_buyer",
     } as Order);
-    repository.markPaid.mockResolvedValue(true);
+
+    const result = await service.whatsappLink("order_123", "user_1");
+    expect(result.whatsappUrl).toContain("wa.me/1234567890");
+    expect(result.whatsappUrl).toContain("FCT-2026-ABC");
+    expect(result.whatsappUrl).toContain("25.00");
   });
-  it("does not fulfill unpaid sessions", async () => {
-    expect(await service.fulfill(session({ payment_status: "unpaid" }))).toBe(
-      false,
-    );
-    expect(repository.markPaid).not.toHaveBeenCalled();
-  });
-  it("rejects amount and currency mismatches", async () => {
-    await expect(
-      service.fulfill(session({ amount_total: 999 })),
-    ).rejects.toThrow("amount");
-    await expect(service.fulfill(session({ currency: "eur" }))).rejects.toThrow(
-      "amount",
-    );
-    expect(repository.markPaid).not.toHaveBeenCalled();
-  });
-  it("does not replay a completed transition", async () => {
-    repository.byId.mockResolvedValue({
-      id: "order",
-      status: "paid",
-      total_cents: 1000,
+
+  it("submits buyer proof and updates status", async () => {
+    repository.own.mockResolvedValue({
+      id: "order_123",
+      status: "pending_buyer",
     } as Order);
-    expect(await service.fulfill(session())).toBe(true);
-    expect(repository.markPaid).not.toHaveBeenCalled();
+
+    const res = await service.submitProof("order_123", "user_1", "proof-123.jpg");
+    expect(res.ok).toBe(true);
+    expect(repository.setBuyerConfirmed).toHaveBeenCalledWith(
+      "order_123",
+      "proof-123.jpg",
+    );
   });
-  it("passes verified payment details to the transactional repository", async () => {
-    await service.fulfill(session());
-    expect(repository.markPaid).toHaveBeenCalledWith("order", {
-      provider: "stripe",
-      reference: "cs_test_one",
-      last4: null,
-    });
-  });
-  it("reports disabled paid checkout", async () => {
-    const config = new ConfigService({
-      STRIPE_SECRET_KEY: "",
-      STRIPE_WEBHOOK_SECRET: "",
-      CLIENT_ORIGIN: "http://localhost:5173",
-    });
-    const payments = new PaymentsService(config);
-    expect(payments.configuration().provider).toBe("unavailable");
-    await expect(payments.session("cs_test")).rejects.toThrow("unavailable");
+
+  it("seller confirms payment", async () => {
+    repository.setSellerConfirmed.mockResolvedValue(true);
+
+    const res = await service.sellerConfirm("order_123", "seller_1");
+    expect(res.ok).toBe(true);
+    expect(repository.setSellerConfirmed).toHaveBeenCalledWith("order_123", "seller_1");
   });
 });

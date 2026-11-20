@@ -2,12 +2,14 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsNotEmpty,
   IsString,
   IsUUID,
   ValidateBy,
 } from "class-validator";
 import { BuyerDto } from "../seller/seller.dto.js";
 import { CategoryDto, FileDto } from "../common/response.dto.js";
+
 export class CheckoutDto {
   @IsArray()
   @ArrayMinSize(1)
@@ -15,6 +17,13 @@ export class CheckoutDto {
   @IsUUID("all", { each: true })
   productIds!: string[];
 }
+
+export class SubmitProofDto {
+  @IsString()
+  @IsNotEmpty()
+  proofKey!: string;
+}
+
 export class ConfirmPaymentDto {
   @IsString()
   @ValidateBy({
@@ -39,6 +48,7 @@ export class HistoryItemDto {
   title!: string;
   priceCents!: number;
 }
+
 export class OrderHistoryDto {
   id!: string;
   receiptNumber!: string;
@@ -48,14 +58,15 @@ export class OrderHistoryDto {
   paidAt!: string | null;
   items!: HistoryItemDto[];
 }
+
 export class ReceiptItemDto extends HistoryItemDto {
   slug!: string;
   seller!: string;
   listPriceCents!: number;
   thumbnailUrl!: string | null;
-
   category!: CategoryDto | null;
 }
+
 export class OrderReceiptDto {
   id!: string;
   receiptNumber!: string;
@@ -71,13 +82,13 @@ export class OrderReceiptDto {
   buyer!: BuyerDto;
   items!: ReceiptItemDto[];
 }
+
 export class LibraryItemDto {
   id!: string;
   slug!: string;
   title!: string;
   tagline!: string | null;
   thumbnailUrl!: string | null;
-
   category!: CategoryDto | null;
   seller!: string;
   file!: FileDto | null;

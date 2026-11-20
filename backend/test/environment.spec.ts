@@ -19,9 +19,8 @@ describe("startup configuration", () => {
       validateEnvironment({ ...valid, DATABASE_URL: "not-a-database" }),
     ).toThrow("PostgreSQL");
   });
-  it("requires signature verification configuration when enabling Stripe", () => {
-    expect(() =>
-      validateEnvironment({ ...valid, STRIPE_SECRET_KEY: "sk_test_fixture" }),
-    ).toThrow("STRIPE_WEBHOOK_SECRET");
+  it("accepts optional WHATSAPP_PHONE parameter", () => {
+    const config = validateEnvironment({ ...valid, WHATSAPP_PHONE: "+1234567890" });
+    expect(config.WHATSAPP_PHONE).toBe("+1234567890");
   });
 });

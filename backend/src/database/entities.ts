@@ -32,6 +32,14 @@ export class Profile {
   store_name!: string | null;
   @Column({ type: "text", nullable: true })
   bio!: string | null;
+  @Column({ type: "boolean", default: false })
+  is_admin!: boolean;
+  @Column({ type: "text", nullable: true })
+  ban_type!: string | null; // null | 'purchase' | 'login' | 'full'
+  @Column({ type: "timestamptz", nullable: true })
+  banned_at!: Date | null;
+  @Column({ type: "text", nullable: true })
+  ban_reason!: string | null;
   @CreateDateColumn({ type: "timestamptz" })
   created_at!: Date;
   @UpdateDateColumn({ type: "timestamptz" })
@@ -166,8 +174,8 @@ export class Order {
   buyer!: Profile;
   @Column({
     type: "enum",
-    enum: ["pending", "paid", "failed", "refunded"],
-    default: "pending",
+    enum: ["pending_buyer", "pending_seller", "paid", "failed", "refunded", "disputed"],
+    default: "pending_buyer",
   })
   status!: string;
   @Column({ type: "integer", nullable: false })
@@ -182,6 +190,12 @@ export class Order {
   payment_ref!: string | null;
   @Column({ type: "text", nullable: true })
   payment_last4!: string | null;
+  @Column({ type: "text", nullable: true })
+  payment_proof_key!: string | null;
+  @Column({ type: "timestamptz", nullable: true })
+  buyer_confirmed_at!: Date | null;
+  @Column({ type: "timestamptz", nullable: true })
+  seller_confirmed_at!: Date | null;
   @CreateDateColumn({ type: "timestamptz" })
   created_at!: Date;
   @Column({ type: "timestamptz", nullable: true })
@@ -273,6 +287,34 @@ export class NeonUser {
   @Column({ type: "text", nullable: true }) image!: string | null;
 }
 
+@Index(["order_id"])
+@Index(["reported_user_id"])
+@Entity("dispute_reports")
+export class DisputeReport {
+  @PrimaryGeneratedColumn("uuid")
+  id!: string;
+  @Column({ type: "uuid", nullable: false })
+  order_id!: string;
+  @ManyToOne(() => Order, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "order_id" })
+  order!: Order;
+  @Column({ type: "text", nullable: false })
+  type!: string; // 'buyer_timeout' | 'seller_timeout' | 'manual'
+  @Column({ type: "text", nullable: false })
+  reported_user_id!: string;
+  @ManyToOne(() => Profile, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "reported_user_id" })
+  reported_user!: Profile;
+  @Column({ type: "text", nullable: true })
+  reason!: string | null;
+  @CreateDateColumn({ type: "timestamptz" })
+  created_at!: Date;
+  @Column({ type: "timestamptz", nullable: true })
+  resolved_at!: Date | null;
+  @Column({ type: "text", nullable: true })
+  resolution!: string | null; // 'banned_purchase' | 'banned_login' | 'banned_full' | 'dismissed'
+}
+
 export const entities = [
   Profile,
   Category,
@@ -282,4 +324,5 @@ export const entities = [
   OrderItem,
   Review,
   DownloadEvent,
+  DisputeReport,
 ];

@@ -137,8 +137,9 @@ export type SellerDto = {
 };
 
 export type PaymentConfigDto = {
-  provider: "stripe" | "unavailable";
-  testMode: boolean;
+  provider: "whatsapp" | "stripe" | "unavailable";
+  whatsappPhone?: string;
+  testMode?: boolean;
 };
 
 export type CheckoutResultDto = {
@@ -146,7 +147,7 @@ export type CheckoutResultDto = {
   totalCents: number;
   subtotalCents: number;
   discountCents: number;
-  status: "pending" | "paid";
+  status: string;
 };
 
 export type PaymentResultDto = {
@@ -362,3 +363,49 @@ export type QueryParams = Record<
   string,
   string | number | boolean | null | undefined
 >;
+
+export type PendingSellerOrderDto = {
+  orderId: string;
+  receiptNumber: string;
+  title: string;
+  priceCents: number;
+  buyerName: string | null;
+  buyerEmail: string | null;
+  buyerConfirmedAt: string | null;
+  paymentProofKey: string | null;
+};
+
+export type DisputeReportDto = {
+  id: string;
+  orderId: string;
+  receiptNumber: string;
+  type: string;
+  reason: string | null;
+  reportedUser: { id: string; name: string | null; email: string | null };
+  createdAt: string;
+  resolvedAt: string | null;
+  resolution: string | null;
+};
+
+export type AdminUserDto = {
+  id: string;
+  name: string | null;
+  email: string | null;
+  banType: string | null;
+  bannedAt: string | null;
+  banReason: string | null;
+  createdAt: string;
+};
+
+export type AdminOrderDto = {
+  id: string;
+  receiptNumber: string;
+  status: string;
+  totalCents: number;
+  buyerId: string;
+  buyerName: string | null;
+  buyerEmail: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  paymentProofKey: string | null;
+};

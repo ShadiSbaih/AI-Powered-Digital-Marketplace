@@ -21,6 +21,7 @@ import Checkout from "./pages/Checkout.js";
 import { OrderHistory, OrderReceipt } from "./pages/Orders.js";
 import { Library, Wishlist } from "./pages/Library.js";
 import { SignIn, SignUp } from "./pages/Auth.js";
+import Admin from "./pages/Admin.js";
 
 // The seller studio (dashboard, chart, editor) is split into its own chunk.
 const studio = () => import("./pages/studio/Studio.js");
@@ -95,6 +96,7 @@ const router = createBrowserRouter([
           { path: "orders/:id", element: <OrderReceipt /> },
           { path: "library", element: <Library /> },
           { path: "wishlist", element: <Wishlist /> },
+          { path: "admin", element: <Admin /> },
         ],
       },
       {

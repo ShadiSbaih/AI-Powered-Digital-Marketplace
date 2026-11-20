@@ -23,8 +23,7 @@ class Environment {
   @IsString() @IsNotEmpty() AWS_SECRET_ACCESS_KEY!: string;
   @IsOptional() @IsIn(["true", "false"]) DB_SYNCHRONIZE?: string;
   @IsOptional() @IsString() NODE_ENV?: string;
-  @IsOptional() @IsString() STRIPE_SECRET_KEY?: string;
-  @IsOptional() @IsString() STRIPE_WEBHOOK_SECRET?: string;
+  @IsOptional() @IsString() WHATSAPP_PHONE?: string;
 }
 
 export function validateEnvironment(
@@ -48,10 +47,6 @@ export function validateEnvironment(
   if (value.NODE_ENV === "production" && value.DB_SYNCHRONIZE === "true")
     throw new Error(
       "DB_SYNCHRONIZE=true is not allowed in production. Run `npm run db:migrate` instead.",
-    );
-  if (value.STRIPE_SECRET_KEY && !value.STRIPE_WEBHOOK_SECRET)
-    throw new Error(
-      "STRIPE_WEBHOOK_SECRET is required when Stripe is enabled.",
     );
   return { ...input, ...value };
 }

@@ -4,11 +4,14 @@ import type { Product, ReviewDto, SellerOrderDto } from "../../lib/types";
 import { useViewerKey } from "../../features/catalog/queries";
 import { accountsApi } from "../../features/accounts/api";
 import { sellerApi } from "../../features/seller/api";
+import { ordersApi } from "../../features/orders/api";
 import { useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRight,
+  Bell,
+  CheckCircle2,
   Eye,
   MessageSquareText,
   Package,
@@ -161,6 +164,12 @@ const TABS = [
 export function StudioLayout() {
   const { isSignedIn, isPending, profile, error, retry } = useSession();
   const location = useLocation();
+  const pendingOrders = useQuery({
+    queryKey: ["seller-pending-orders"],
+    queryFn: () => ordersApi.pendingOrders(),
+    enabled: Boolean(profile?.isSeller),
+    refetchInterval: 30000,
+  });
 
   if (isPending) return <PageLoader />;
   if (!isSignedIn)
@@ -172,6 +181,8 @@ export function StudioLayout() {
     );
   if (error) return <ErrorState error={error} retry={retry} />;
   if (!profile?.isSeller) return <Onboarding />;
+
+  const pendingCount = pendingOrders.data?.length ?? 0;
 
   return (
     <div className="container-page pt-4">
@@ -190,10 +201,15 @@ export function StudioLayout() {
                 to={t.to}
                 end={t.end}
                 className={({ isActive }) =>
-                  cx("segment whitespace-nowrap", isActive && "segment-active")
+                  cx("segment whitespace-nowrap flex items-center gap-1.5", isActive && "segment-active")
                 }
               >
-                {t.label}
+                <span>{t.label}</span>
+                {t.to === "/studio/orders" && pendingCount > 0 && (
+                  <span className="inline-flex items-center justify-center rounded-full bg-warn px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {pendingCount}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -765,22 +781,94 @@ function OrderRows({
 
 export function StudioOrders() {
   const viewer = useViewerKey();
+  const qc = useQueryClient();
+  const toast = useToast();
   const orders = useQuery({
     queryKey: ["seller-orders", 100, viewer],
     queryFn: () => sellerApi.orders(100),
   });
-  if (orders.isPending) return <PageLoader />;
+  const pending = useQuery({
+    queryKey: ["seller-pending-orders", viewer],
+    queryFn: () => ordersApi.pendingOrders(),
+    refetchInterval: 30000,
+  });
+
+  const confirmPayment = useMutation({
+    mutationFn: (orderId: string) => ordersApi.sellerConfirm(orderId),
+    onSuccess: () => {
+      toast("تم تأكيد الاستلام بنجاح! الطلب مكتمل الآن.");
+      qc.invalidateQueries({ queryKey: ["seller-pending-orders"] });
+      qc.invalidateQueries({ queryKey: ["seller-orders"] });
+      qc.invalidateQueries({ queryKey: ["seller-stats"] });
+    },
+    onError: (err: Error) => toast(err.message, { tone: "error" }),
+  });
+
+  if (orders.isPending || pending.isPending) return <PageLoader />;
   if (orders.isError)
     return <ErrorState error={orders.error} retry={orders.refetch} />;
-  if (!orders.data.length)
-    return (
-      <EmptyState icon={Receipt} title="No orders yet">
-        When someone buys or claims one of your products, it shows up here.
-      </EmptyState>
-    );
+
+  const pendingList = pending.data ?? [];
+
   return (
-    <div className="card px-6 py-3">
-      <OrderRows orders={orders.data} />
+    <div className="space-y-6">
+      {pendingList.length > 0 && (
+        <section className="card border-2 border-warn/40 bg-warn-soft/10 p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Bell className="size-5 text-warn animate-pulse" />
+              <h2 className="text-base font-bold text-ink">
+                طلبات تنتظر تأكيد الاستلام ({pendingList.length})
+              </h2>
+            </div>
+            <span className="badge bg-warn text-white font-semibold">مهم</span>
+          </div>
+          <ul className="divide-y divide-line">
+            {pendingList.map((o) => (
+              <li
+                key={o.orderId}
+                className="flex flex-wrap items-center justify-between gap-4 py-3 text-sm"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink">{o.title}</p>
+                  <p className="text-xs text-muted">
+                    المشتري: <strong>{o.buyerName ?? o.buyerEmail}</strong> · رقم
+                    الطلب: <span className="font-mono">{o.receiptNumber}</span>
+                    {o.buyerConfirmedAt && ` · أرسل الإثبات ${timeAgo(o.buyerConfirmedAt)}`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="numeral text-base font-bold text-ink">
+                    {o.priceCents ? money(o.priceCents) : "مجاني"}
+                  </span>
+                  <button
+                    className="btn-primary btn-sm gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white border-none"
+                    disabled={confirmPayment.isPending}
+                    onClick={() => confirmPayment.mutate(o.orderId)}
+                  >
+                    {confirmPayment.isPending ? (
+                      <Spinner className="size-3.5 text-white" />
+                    ) : (
+                      <CheckCircle2 className="size-3.5" />
+                    )}
+                    استلمت الدفع
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!orders.data.length && !pendingList.length ? (
+        <EmptyState icon={Receipt} title="لا توجد طلبات بعد">
+          عندما يقوم أحد بشراء منتج من متجرك، سيظهر هنا.
+        </EmptyState>
+      ) : (
+        <div className="card px-6 py-3">
+          <OrderRows orders={orders.data} />
+        </div>
+      )}
     </div>
   );
 }
